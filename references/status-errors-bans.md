@@ -89,12 +89,12 @@ only `book` and `createEvent`. It never blocks `cancelBooking`, `claim`, `withdr
 
 | Call | HTTP | Meaning | What to do |
 |---|---|---|---|
-| `POST /voucher` | `401` | `sign in required`: no `Authorization: Bearer <token>`, or the token is expired, forged or for another wallet | Sign in again ([agent-login.md](agent-login.md)) with a new explicit yes, then retry the same request once if the code is still in its window |
+| `POST /voucher` | `401` | `sign in required`: no `Authorization: Bearer <token>`, or the token is expired, forged or for another wallet | Sign in again ([agent-login.md](agent-login.md)) with a new explicit "Confirmed", then retry the same request once if the code is still in its window |
 | `POST /voucher` | `403` | `wrong code`, `not booked`, or no keeper record for the event | Wrong code: ask the user to re-read it once. Otherwise stop |
 | `POST /voucher` | `409` | outside the attendee's window, code not open, or code #1 before code #0 | Explain; no retry with another index |
-| `/auth/verify` | `401` | expired message, unknown nonce or wrong signer | New nonce, new preview, new yes (once) |
+| `/auth/verify` | `401` | expired message, unknown nonce or wrong signer | New nonce, new preview, new "Confirmed" (once) |
 | `/auth/*` | `403` | `origin not allowed` | Send no `Origin` header |
-| `/auth/verify` | `409` | nonce already used | New nonce, new preview, new yes |
+| `/auth/verify` | `409` | nonce already used | New nonce, new preview, new "Confirmed" |
 | any | `429` / `503` | slow down / keeper or login unavailable | Wait; never loop |
 
 Full lists: [attendee-checkin.md](attendee-checkin.md) (voucher) and [agent-login.md](agent-login.md) (login).

@@ -48,7 +48,7 @@ something to act on.
 4. Simulate: `cast call --from $ME $C "claim(uint256,uint16)" <id> <donateBps> --rpc-url $R`.
 5. Preview with `--value 0 --inputData $(cast calldata "claim(uint256,uint16)" <id> <donateBps>)`. Show:
    target contract, function `claim`, expected BNB back, donation if any. Ask `Claim X BNB for event
-   #<id> "<title>" (donation: N%)? (yes / no)`, then execute only after an explicit yes.
+   #<id> "<title>" (donation: N%)? Reply "Confirmed" to proceed, or "no" to stop.`, then execute only after an explicit "Confirmed".
 
 ### Timing reminders worth sending
 

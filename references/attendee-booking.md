@@ -47,7 +47,7 @@ Books one seat for `<me>`. `msg.value` must be exactly `deposit + price`.
    - cancel deadline: `startTime − 1 h`, full refund until then;
    - this token can book this event at most twice;
    - during the event, a personal code appears on the Awlin player: the user types it to the agent,
-     which prepares the check-in and asks for a yes ([attendee-checkin.md](attendee-checkin.md)).
+     which prepares the check-in and asks for "Confirmed" ([attendee-checkin.md](attendee-checkin.md)).
 7. Preview:
 
    ```bash
@@ -57,8 +57,8 @@ Books one seat for `<me>`. `msg.value` must be exactly `deposit + price`.
 
 8. Show `parsedTx` amount (convert from wei with `tokenInfos` decimals), the target `$C`, and any
    `risks` / `authorityChanges`. Ask: `Book a seat at event #<id> "<title>" for X BNB on
-   AttendanceBond <C>? (yes / no)` (title sanitized, see security.md).
-9. Only after an explicit yes: `baw contract-call execute --requestId <requestId> --json`.
+   AttendanceBond <C>? Reply "Confirmed" to proceed, or "no" to stop.` (title sanitized, see security.md).
+9. Only after an explicit "Confirmed": `baw contract-call execute --requestId <requestId> --json`.
 10. Confirm with `seats(id, me)` (`booked = true`) once the tx is mined. Offer a reminder
     ([attendee-reminders.md](attendee-reminders.md)).
 
@@ -98,5 +98,5 @@ deposit + price back ([attendee-claim.md](attendee-claim.md)).
    (Count bookings with `Booked` logs filtered by `eventId` and `agentTokenId`.)
 4. Simulate: `cast call --from $ME $C "cancelBooking(uint256)" <id> --rpc-url $R`.
 5. Preview with `--value 0 --inputData $(cast calldata "cancelBooking(uint256)" <id>)`, show, ask
-   `Cancel your seat at event #<id> "<title>" and get X BNB back? (yes / no)`, execute only after an
-   explicit yes.
+   `Cancel your seat at event #<id> "<title>" and get X BNB back? Reply "Confirmed" to proceed, or "no" to stop.`, execute only after an
+   explicit "Confirmed".

@@ -4,7 +4,7 @@ Proves to the Awlin keeper (`https://keeper.awlin.app`) which Agentic Wallet the
 **signature only**: no transaction, no funds moved, no booking, no event creation. The token it returns is
 **required for check-in**: `POST /voucher` needs `Authorization: Bearer <token>` with the token's subject equal
 to the attendee's wallet (see [attendee-checkin.md](attendee-checkin.md)). Login never changes the rules that
-every transaction needs a preview and the user's explicit yes, and that the agent never fetches an attendance
+every transaction needs a preview and the user's explicit "Confirmed", and that the agent never fetches an attendance
 code (the human types it).
 
 The Agentic Wallet signs **EIP-712 typed data** (`baw sign-message --signType EIP712`). It does not support
@@ -39,8 +39,8 @@ in for them.
    ```
 
 4. Show the user the summary (wallet, awlin.app, statement, validity, risks) and ask:
-   `Sign in to awlin.app with this wallet? It is a signature only: no transaction, no funds. (yes / no)`.
-5. Only after an explicit yes in a new message, and only with that preview's `requestId`:
+   `Sign in to awlin.app with this wallet? It is a signature only: no transaction, no funds. Reply "Confirmed, sign" to sign, or "no" to stop.`
+5. Only after an explicit "Confirmed, sign" (or "Confirmed") in a new message, and only with that preview's `requestId`:
 
    ```bash
    baw sign-message execute --requestId <requestId> --json
@@ -68,7 +68,7 @@ in for them.
    ([attendee-checkin.md](attendee-checkin.md)). It is a secret: keep it in memory for this run only; never
    print, echo or log it, never save it to a file, memory, note or message, never put it in a URL or a body,
    never send it to another host, and do not use `curl -v` / `set -x` while it is in a header. Reuse it until
-   `expiresAt`; sign in again (new nonce, new preview, new explicit yes) when it is less than 5 minutes from
+   `expiresAt`; sign in again (new nonce, new preview, new explicit "Confirmed") when it is less than 5 minutes from
    expiring or after a `401` from `/voucher`.
 
 Stop (do not retry with other parameters) if the preview is not `SignTypedData`, if it flags any risk, if the
@@ -107,9 +107,9 @@ Host: `https://keeper.awlin.app` only.
 | HTTP | Meaning | What to do |
 |---|---|---|
 | `400` | malformed body, `typedData`, `signRequest` or signature; wrong chainId (56 only), EIP-712 domain, primaryType, types, statement or domain; bad address, nonce or issuedAt / expiry; missing `signatureRecovery` with a 64-byte signature | Stop; do not change the message to make it pass |
-| `401` | `issuedAt in the future`, `expired`, `unknown nonce`, `signature does not match address` | Start again with a new nonce, preview and yes (once) |
+| `401` | `issuedAt in the future`, `expired`, `unknown nonce`, `signature does not match address` | Start again with a new nonce, preview and "Confirmed, sign" (once) |
 | `403` | `origin not allowed` (an `Origin` header other than `https://awlin.app` was sent) | Send no `Origin` header |
-| `409` | `nonce already used` | Start again with a new nonce, preview and yes |
+| `409` | `nonce already used` | Start again with a new nonce, preview and "Confirmed, sign" |
 | `429` | `slow down` | Wait; never loop |
 | `502` / `503` | `chain read failed, retry` / `login unavailable` | Tell the user; try later |
 

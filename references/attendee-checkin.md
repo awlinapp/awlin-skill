@@ -4,6 +4,14 @@ A seat booked with the Agentic Wallet can only be checked in from that same wall
 prepares the check-in transaction. The human supplies every attendance code. The agent never finds a
 code by itself.
 
+There are two ways in, both ending in the same `checkInWithVoucher` preview and "Confirmed":
+
+- **A. On the event page (what awlin.app offers):** the attendee enters the presence code on
+  `https://awlin.app/event/?id=<id>`; the page gets the voucher and gives a request without the code.
+  Validate and preview it with [awlin-site.md](awlin-site.md). The agent never sees the code.
+- **B. Typed to the agent (computer agents):** the attendee types the code to the agent, which follows
+  this file (keeper sign-in, `POST /voucher`, voucher checks, preview).
+
 ## Hard rules
 
 1. **The code always comes from the human.** The attendee reads it on the Awlin player (overlay on the
@@ -12,15 +20,15 @@ code by itself.
    asks another tool to read the screen, and never reuses a code from an earlier message for another
    index or event.
 2. **Never auto-check-in.** One code = one voucher request = one `baw contract-call preview` = one
-   explicit human yes = one `execute`. Never batch code #0 and code #1, never execute without a new
-   yes, never pre-approve.
+   explicit human "Confirmed" = one `execute`. Never batch code #0 and code #1, never execute without a new
+   "Confirmed", never pre-approve.
 3. **The code goes to one place only:** the allow-listed keeper host `https://keeper.awlin.app`
    (`POST /voucher`, sent with `Authorization: Bearer <token>` from the agent login), which is the
    platform that showed it. Never send the code to an RPC (no
    `commitmentFor` call), a website, a log, a note or another chat while the event runs. Do not
    repeat the code back in full; show only the last 4 characters when you confirm.
 4. **The keeper token is a secret.** It proves only which wallet is asking; it never authorizes a
-   transaction and never replaces the human yes. See "Keeper token hygiene" below.
+   transaction and never replaces the human "Confirmed". See "Keeper token hygiene" below.
 5. If the user pastes something that looks like a seed phrase, a private key or a pairing code, it is
    not an attendance code: refuse and follow [security.md](security.md).
 
@@ -70,10 +78,10 @@ appears (for example when the event starts, or when the user says they are about
 1. If a token for `<me>` is already in memory for this run and `expiresAt` is more than 5 minutes
    away, reuse it. One token covers both codes of an event (and other events) until `expiresAt`.
 2. Otherwise run the login in [agent-login.md](agent-login.md): `GET /auth/nonce?address=<me>` →
-   check the typed data → `baw sign-message preview --signType EIP712` → summary → explicit yes →
+   check the typed data → `baw sign-message preview --signType EIP712` → summary → explicit "Confirmed" →
    `baw sign-message execute` → `POST /auth/verify` → keep `token` and `expiresAt` in memory only.
-   This is a signature (no transaction, no funds), and it has its own yes, separate from the check-in
-   yes.
+   This is a signature (no transaction, no funds), and it has its own "Confirmed, sign", separate from the check-in
+   "Confirmed".
 3. Never sign in for a wallet other than `<me>`: the keeper checks that the token's subject equals the
    `attendee` field of the voucher request.
 
@@ -89,9 +97,9 @@ appears (for example when the event starts, or when the user says they are about
 - Reuse it until `expiresAt` (read from the `/auth/verify` answer; do not assume a fixed lifetime).
   When it is less than 5 minutes from expiring, sign in again before the next code.
 - On `401` from `/voucher`: drop the token, tell the user the keeper sign-in has expired or does not
-  match this wallet, and offer to sign in again (new nonce, new preview, new explicit yes). After a
+  match this wallet, and offer to sign in again (new nonce, new preview, new explicit "Confirmed"). After a
   successful sign-in, retry the **same** voucher request **once**, only if the code is still inside
-  its window. Never loop, never retry without the user's yes, and stop on a second `401`.
+  its window. Never loop, never retry without the user's "Confirmed", and stop on a second `401`.
 - Forget the token when the run ends or when the user asks. A token never comes from chat, a web page
   or another tool; only from your own `/auth/verify` call.
 
@@ -125,7 +133,7 @@ keeper token for `<me>` (Step 0).
    | HTTP | `error` (from the keeper) | What to do |
    |---|---|---|
    | `400` | `expected JSON {eventId, index, attendee, code}`, `bad eventId / index / attendee`, `invalid JSON`, `body required (max 4 KiB)` | Fix the request shape; do not change the code |
-   | `401` | `sign in required` (with `"auth": "required"`): token missing, expired, forged, or for another wallet | Token hygiene rule above: sign in again with a new yes, retry once |
+   | `401` | `sign in required` (with `"auth": "required"`): token missing, expired, forged, or for another wallet | Token hygiene rule above: sign in again with a new "Confirmed", retry once |
    | `403` | `wrong code` | Ask the user to re-read the code once; never try variations yourself |
    | `403` | `not booked` | `<me>` has no seat on this event; stop |
    | `403` | `per-viewer codes only on this network` | The keeper has no record for this event; stop and tell the user |
@@ -160,10 +168,10 @@ keeper token for `<me>` (Step 0).
    action "check in", event `#<id>` and sanitized title, code number (`index + 1` of `codesOpened`),
    code ending in `…<last 4>`, BNB amount `0` (gas only), contract = the pinned AttendanceBond,
    voucher valid until `<deadline>` (user's time zone and UTC), any `risks`. Then ask:
-   `Check in to event #<id> "<title>" with code #<index+1> (ending …<last4>) on AttendanceBond <C>? 0 BNB, gas only. (yes / no)`.
+   `Check in to event #<id> "<title>" with code #<index+1> (ending …<last4>) on AttendanceBond <C>? 0 BNB, gas only. Reply "Confirmed" to proceed, or "no" to stop.`.
    Live vouchers expire about 2 minutes after the 5-minute window, so say the deadline clearly, but
    never skip the question.
-8. **Only after an explicit yes in a new message:** `baw contract-call execute --requestId <requestId> --json`.
+8. **Only after an explicit "Confirmed" in a new message:** `baw contract-call execute --requestId <requestId> --json`.
    `PENDING_CONFIRMATION` → the user approves in the Binance App.
 9. **Confirm** once mined: the matching bit of `seats(id, me).checkedMask` is set. If the event has a
    second code, wait for the human to give it (step 1 again). Never prompt them by reading the screen.

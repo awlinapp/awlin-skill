@@ -33,8 +33,8 @@ cast call $C "credits(address)(uint256)" $ME --rpc-url $R
 - Both revert `NothingToClaim` when credits are 0.
 
 Preview with `--value 0`, show the credit amount in BNB and the destination, ask `Withdraw X BNB of
-organizer credits to <address>? (yes / no)` (for `settle`: `Settle event #<id> "<title>"? (yes / no)`),
-execute after an explicit yes.
+organizer credits to <address>? Reply "Confirmed" to proceed, or "no" to stop.` (for `settle`: `Settle event #<id> "<title>"? Reply "Confirmed" to proceed, or "no" to stop.`),
+execute after an explicit "Confirmed".
 
 ## Sweeps (anyone may call; optional, never needed to collect organizer credits)
 
@@ -45,7 +45,7 @@ execute after an explicit yes.
 After `claimDeadline`, any unclaimed deposit and attendance reward are lost and can be swept to the cause.
 
 Do not run sweeps unless the user explicitly asks; they send funds to the cause, not to the user. Same
-preview → summary → explicit yes → execute flow, `--value 0`.
+preview → summary → explicit "Confirmed" → execute flow, `--value 0`.
 
 ## Reputation (read)
 

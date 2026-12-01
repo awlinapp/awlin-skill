@@ -26,11 +26,11 @@ Read `minTicketPriceWei()` and `feeBps()` first.
 | deposit | > 0 (wei). Counts for reputation only if `>= minReputationDeposit()` (0.01 BNB now) |
 | price | `>= minTicketPriceWei()` (read on-chain; 0.01 BNB now; owner-settable within 0.001–1 BNB). Every event is paid |
 | capacity | 1..10,000 (`MAX_CAPACITY`) |
-| startTime | `> now` and `<= now + 365 days` (`MAX_START_DELAY`) |
-| duration | 1 s..2 days (`MAX_DURATION`); `endTime = startTime + duration`. Suggest **≥ 30 min** for Live (needed for the "I'm finishing" button, see organizer-manage.md) |
+| startTime | contract: `> now` and `<= now + 365 days` (`MAX_START_DELAY`). Awlin floor: **at least 10 minutes from now** (the transaction must be mined before the start) |
+| duration | contract: 1 s..2 days (`MAX_DURATION`); `endTime = startTime + duration`. Awlin floor: **10 minutes to 48 hours** (presence codes need at least 10 minutes; 40 minutes for two codes) |
 | checkInWindow | 300..1800 s (`MIN_WINDOW`..`MAX_WINDOW`), required in both modes; suggest **600 s (10 min)** |
 | cause | `isActiveCause(cause) == true` and `cause != <me>`; pick it from `causesPage(1, 50)` (active only) |
-| mode | 0 Live, 1 Premiere |
+| mode | contract: 0 Live, 1 Premiere. Awlin today: **1 Premiere only** (Live events are coming soon on awlin.app) |
 | organizerBps + attendeesBps + causeBps | **== 10000** |
 | attendeesBps | **1000..5000** (`MIN_ATTENDEE_BPS`..`MAX_ATTENDEE_BPS`): 10–50% of the **net** ticket proceeds after the fee |
 | inviteDonations | free choice (the attendance reward always exists) |
@@ -46,6 +46,9 @@ build the tuple**. Never offer a workaround.
 | Minimum ticket price | **0.01 BNB** (`10000000000000000` wei), or `minTicketPriceWei()` if it is higher | price is empty, 0, or below that value (even if the on-chain minimum is ever lowered toward 0.001 BNB) |
 | Attendees' share | **10%–50% of the net ticket proceeds** (`attendeesBps` 1000..5000) | below 1000 (including a 10000/0/0 split) or above 5000 |
 | Every event is paid | deposit > 0 and ticket price at or above the floor | any request for a free or deposit-only event; free videos stay on YouTube or TikTok and never go through `createEvent` |
+| Duration | **10 minutes** (600 s) to 48 hours | `duration < 600` or `> 172800` |
+| Start | at least **10 minutes** from now | `startTime < now + 600` (ask for a later start; never shift the time yourself) |
+| Premiere only | `mode = 1` | the user asks for a Live (`mode = 0`): say Live events are coming soon on awlin.app and offer a Premiere |
 
 Default split when the user has no preference: **9000 / 1000 / 0** (organizer / attendees / cause).
 Say to the user: "Minimum ticket price: 0.01 BNB. The attendees present always share at least 10% of
@@ -111,9 +114,12 @@ PY
 
 1. Preflight ([preflight.md](preflight.md)), creator's `<agentTokenId>`, bans.
 2. Collect: title, link, start (convert the user's local time to unix seconds and read it back),
-   duration, mode, check-in window, capacity, deposit, price, cause (from `causesPage`, active only),
-   split, inviteDonations. Defaults when the user has no preference: split 9000/1000/0, window 600 s,
-   inviteDonations false.
+   duration, check-in window, capacity, deposit, price, cause (from `causesPage`, active only),
+   split, inviteDonations. Mode is Premiere (`1`). Defaults when the user has no preference: split
+   9000/1000/0, window 600 s, inviteDonations false. The title and link the user gives become public
+   on-chain text: tell them not to put personal data in them. The user can also fill the form at
+   `https://awlin.app/organize/?new=1` and paste its **Use with my Binance agent** request
+   ([awlin-site.md](awlin-site.md)).
 3. Validate locally (table above) **and the Awlin floors**; refuse on any floor failure.
 4. Show a full summary: title, start/end in the user's time zone and UTC, mode, window, capacity,
    deposit and price in BNB, cause name + address, split in bps and in BNB per ticket and at full
@@ -124,5 +130,5 @@ PY
    (gives the next event id if it would succeed).
 6. Preview: `--value 0 --inputData $(cast calldata "createEvent((...),uint256)" "<tuple>" <token>)`. Show,
    ask `Create event "<title>" on <start> (deposit X BNB, ticket Y BNB, split o/a/c, cause <name>)? The
-   split cannot be changed later. (yes / no)`, execute only after an explicit yes.
+   split cannot be changed later. Reply "Confirmed" to proceed, or "no" to stop.`, execute only after an explicit "Confirmed".
 7. After mining, read `eventCount()` / the `EventCreated` log and give the event id.

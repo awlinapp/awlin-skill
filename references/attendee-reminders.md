@@ -3,15 +3,18 @@
 ## Who checks in
 
 The seat belongs to the wallet that booked (`<me>`), so the check-in transaction must come from that
-same Agentic Wallet. The **human** reads each attendance code on the Awlin player and types it to the
-agent; the agent then prepares the check-in transaction and waits for the human's explicit yes. The
-full flow is in [attendee-checkin.md](attendee-checkin.md).
+same Agentic Wallet. The **human** reads each attendance code on the Awlin player and either enters it
+on the event page (the page then prepares a check-in request without the code, see
+[awlin-site.md](awlin-site.md)) or types it to the agent ([attendee-checkin.md](attendee-checkin.md)).
+In both cases the agent prepares the check-in transaction and waits for the human's explicit
+"Confirmed".
 
 The agent:
 
-- uses a code only when the human types it, for that event and that code number;
+- uses a code only when the human types it, for that event and that code number (and never asks for
+  the code when the request came from the event page);
 - never fetches, scrapes, watches, polls or guesses a code, and never reads the player for the user;
-- never checks in without a preview and a new explicit yes for that one transaction;
+- never checks in without a preview and a new explicit "Confirmed" for that one transaction;
 - never claims or implies it can watch the event for the user.
 
 ## Reminder content
@@ -23,10 +26,11 @@ refund claim instead).
 Template:
 
 > Awlin reminder: event #<id> **"<title, sanitized>"** starts at **<start, user's time zone>** (<Live|Premiere>).
-> Join here: <liveUrl> (link set by the organizer).
-> During the event, a personal attendance code appears on the Awlin player for about 5 minutes.
-> When you see it, type it to me: I will prepare the check-in from the wallet that holds your seat and
-> ask you to confirm. I can't see the code myself.
+> Watch on the event page: https://awlin.app/event/?id=<id> (the Awlin player is there).
+> During the event, a personal presence code appears on the Awlin player for about 5 minutes.
+> When you see it, enter it on the event page and paste the request it gives you to me, or type the
+> code to me: I will prepare the check-in from the wallet that holds your seat and ask you to reply
+> "Confirmed". I can't see the code myself.
 > If the event has two codes, both are needed (code #1 first).
 > If you don't check in, or check in late or with a wrong code, your deposit of <deposit> BNB goes to <cause name>.
 
@@ -35,7 +39,7 @@ Before start, add: "You can no longer cancel (deadline was <startTime − 1 h>)"
 In the reminder at start (or 1 h before), if there is no valid keeper token for `<me>` in memory, add:
 "Before the code appears, I need a one-time keeper sign-in (a signature only, no transaction, no
 funds) so the keeper can issue your check-in voucher. Shall I prepare it?" Then follow
-[agent-login.md](agent-login.md) with its own preview and explicit yes. Never sign in without that yes.
+[agent-login.md](agent-login.md) with its own preview and explicit "Confirmed". Never sign in without it.
 
 ## After the event
 

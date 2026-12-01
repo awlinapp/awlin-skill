@@ -30,13 +30,16 @@ player visible. The creator never sees a code in advance and has nothing to type
 | `startTime − 1 h` (H-1) | "Your Awlin event <title> starts at <start>. Open the Awlin screen for this event and keep it visible during the whole event: the code moment is random. Attendees can no longer cancel from now on." |
 | `startTime` | "Your event is starting. Open the Awlin screen now and keep it visible all event; the code moment is random." |
 | Live, before the first code opens | `cancelEvent` is still possible while `codesOpened == 0` (status Scheduled). Mention only if the user asks about canceling. |
-| About 10 min before `endTime` (Live) | "Your live ends at <end>. About 10 minutes before you stop, press **I'm finishing** on the Awlin screen: the second attendance code then appears within a few minutes, while your audience is still there. If you don't press it, the second code appears automatically in the last minutes of the event." |
+| About 10 min before `endTime` (Live only; not on awlin.app yet) | "Your live ends at <end>. About 10 minutes before you stop, press **I'm finishing** on the Awlin screen: the second attendance code then appears within a few minutes, while your audience is still there. If you don't press it, the second code appears automatically in the last minutes of the event." |
 | A few minutes after a code opens (read-only alert) | Poll `getEvent`: if `codesOpened > 0` and `committedCount(id) == 0` about 3–5 minutes after `codeOpenedAt[index]` (and `booked > 0`), tell the organizer: "A code is open but no attendee has checked in yet. Make sure the Awlin screen is visible to your audience." Read-only; no transaction, no code shown. |
 | `closesAt` | Normal check-in window closed (voucher check-ins accepted until `graceDeadline` = closesAt + 2 h, within each voucher's own deadline). |
 | After `graceDeadline` (post-close check) | Read `status`, `revealedMask`, `revealedAt`. Revealed = `revealedMask` covers every opened code and `revealedAt > 0` → Held. If still `AwaitingReveal`, tell the organizer the keeper has until `revealDeadline` (graceDeadline + 24 h); after that the event becomes NotHeld: every attendee is refunded deposit + price and the organizer receives no ticket proceeds. If `codesOpened == 0` after `graceDeadline`, the event is NotHeld. |
 | Held | Offer `settle` and the withdrawal ([organizer-collect.md](organizer-collect.md)). Settlement waits until `payoutReleaseAt`. |
 
 ## "I'm finishing" button and live cut (off-chain, no transaction)
+
+**Not available on awlin.app today:** these apply to Live events only, and Live events are coming
+soon. Mention them only if the Awlin screen offers them.
 
 - Live events of at least ~30 minutes have two codes: the first early in the event, the second near the
   end. The organizer presses **I'm finishing** on the Awlin screen about 10 minutes before the end of
@@ -51,7 +54,7 @@ player visible. The creator never sees a code in advance and has nothing to type
      --signType EIP712` → `execute`); it cannot sign plain personal messages.
   2. Show the organizer the exact typed data (action `finish` or `cut`, event #id and title, issued-at
      time, contract), say that it changes when the second code appears (or cancels it, for `cut`), and
-     ask for an explicit yes before `execute`.
+     ask for an explicit "Confirmed" before `execute`.
   3. Hand the signature back to the Awlin app as the app instructs. The agent never receives or shows a
      code in this flow.
 - The agent never presses, signs or sends these on its own initiative.
@@ -82,4 +85,4 @@ The 1-hour-before-start cutoff applies to an attendee's `cancelBooking` only, no
 Flow: explicit request → read status, mode, `codesOpened`, `startTime` → explain that all `booked` seats
 will be refunded and that it cannot be undone → simulate `cast call --from $ME $C "cancelEvent(uint256)" <id>`
 → preview (`--value 0`) → show → ask `Cancel event #<id> "<title>"? All <booked> seats will be
-refunded. This cannot be undone. (yes / no)` → explicit yes → execute.
+refunded. This cannot be undone. Reply "Confirmed" to proceed, or "no" to stop.` → explicit "Confirmed" → execute.

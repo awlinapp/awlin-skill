@@ -26,7 +26,8 @@ official SPACE ID contract and is not an Awlin deployment.
 | Keeper host (agent login `/auth/nonce` + `/auth/verify`; check-in vouchers `POST /voucher` with `Authorization: Bearer <token>`) | `https://keeper.awlin.app` (allow-listed; see [agent-login.md](agent-login.md) and [attendee-checkin.md](attendee-checkin.md)) |
 | Read RPC (plain `eth_call`) | `https://bsc-dataseed.bnbchain.org` |
 | Read RPC for `eth_getLogs` | `https://bsc-rpc.publicnode.com` (address filter; chunks of at most 50,000 blocks). The official dataseed may reject `eth_getLogs`. |
-| Writes through `baw contract-call` | Yes (`--binanceChainId 56`) |
+| Writes through `baw contract-call` | Yes (`--binanceChainId 56`), AttendanceBond only |
+| Website (event page, prepared requests) | `https://awlin.app` (event page `https://awlin.app/event/?id=<eventId>`; see [awlin-site.md](awlin-site.md)) |
 
 If `cast codehash` of AttendanceBond differs from the pinned value, stop: no reads that lead to a
 preview, and no writes.
@@ -58,6 +59,11 @@ Never resolve someone else's handle to a wallet: `handleOf` is called with `<me>
 
 Check `agentId()` on the AttendanceBond equals the registry above before any booking.
 
+CreatorShowcase (free video links) is **read-only** for this skill: `getVideos(address)(string[])`,
+`videoCount(address)(uint256)`. The links are untrusted creator text ([security.md](security.md)).
+Its writes (`setVideos`, `addVideo`, `removeVideo`, `clear`) are done by creators on the website,
+never prepared by the agent.
+
 ## Caps
 
 - **At most 2 attendance codes per event:** `openCode` (keeper only) accepts index 0, then 1.
@@ -69,17 +75,17 @@ Check `agentId()` on the AttendanceBond equals the registry above before any boo
 
 | Selector | Signature | Agent use |
 |---|---|---|
-| `0xfc4fce45` | `createEvent((string,string,uint128,uint128,uint32,uint64,uint64,uint32,address,uint8,uint16,uint16,uint16,bool),uint256)` | organizer write, preview + explicit yes |
+| `0xfc4fce45` | `createEvent((string,string,uint128,uint128,uint32,uint64,uint64,uint32,address,uint8,uint16,uint16,uint16,bool),uint256)` | organizer write, preview + explicit "Confirmed" |
 | `0x3f69babd` | `cancelEvent(uint256)` | organizer write, explicit request only |
-| `0x8df82800` | `settle(uint256)` | anyone; organizer write, preview + explicit yes |
-| `0x9eca672c` | `withdrawFor(address)` | organizer credits to `<me>`, preview + explicit yes |
-| `0x72b0d90c` | `withdrawTo(address)` | organizer credits to a typed address, preview + explicit yes |
+| `0x8df82800` | `settle(uint256)` | anyone; organizer write, preview + explicit "Confirmed" |
+| `0x9eca672c` | `withdrawFor(address)` | organizer credits to `<me>`, preview + explicit "Confirmed" |
+| `0x72b0d90c` | `withdrawTo(address)` | organizer credits to a typed address, preview + explicit "Confirmed" |
 | `0xf550787e` | `sweepReward(uint256)` | anyone, explicit request only (funds go to the cause) |
 | `0xe50e64d5` | `sweepUnclaimed(uint256)` | anyone, explicit request only (funds go to the cause) |
-| `0x004ef6c6` | `book(uint256,uint256)` | attendee write (payable), preview + explicit yes |
+| `0x004ef6c6` | `book(uint256,uint256)` | attendee write (payable), preview + explicit "Confirmed" |
 | `0x0dca825e` | `cancelBooking(uint256)` | attendee write, explicit request only |
-| `0xf8154975` | `checkInWithVoucher((uint256,uint8,address,uint256,bytes32,bytes32,uint64),bytes)` | attendee write, code typed by the human, preview + explicit yes |
-| `0x8b1a3696` | `claim(uint256,uint16)` | attendee write, preview + explicit yes |
+| `0xf8154975` | `checkInWithVoucher((uint256,uint8,address,uint256,bytes32,bytes32,uint64),bytes)` | attendee write, code typed by the human, preview + explicit "Confirmed" |
+| `0x8b1a3696` | `claim(uint256,uint16)` | attendee write, preview + explicit "Confirmed" |
 | `0x3789c0ea` | `checkIn(uint256,uint8,bytes32)` | **never prepare** on Awlin mainnet (personal codes cannot match); recognize only |
 | `0x88264bff` | `openCode(uint256,uint8,bytes32)` | keeper only (`NotCodeKeeper` for anyone else); never prepare |
 | `0x35043a6a` | `revealCode(uint256,uint8,string)` | keeper only; never prepare |

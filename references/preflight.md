@@ -24,8 +24,8 @@ before installing it.
 baw wallet status --json
 ```
 
-If the status is not `CONNECTED`, stop and tell the user in plain text that the Agentic Wallet is not signed
-in. This skill never runs `baw auth signin` / `auth verify`, never shows a QR code or a sign-in link (QR codes
+If the status is not `CONNECTED`, stop and tell the user in plain text that their Binance Agentic Wallet is
+not signed in (do not tell them to "connect a wallet"). This skill never runs `baw auth signin` / `auth verify`, never shows a QR code or a sign-in link (QR codes
 are forbidden in Awlin). Awlin has no account and no pairing flow; its agent login is a typed-data
 signature only, needed before a check-in voucher ([agent-login.md](agent-login.md)).
 
@@ -37,6 +37,10 @@ baw wallet address --json
 
 Use the user's BSC (EVM) address as `<me>`. This is the address that will hold the seat. The deposit,
 refund and attendance reward are always paid back to this same address.
+
+This is the **Agentic Wallet** address, which holds the Agent ID. It is not the user's main wallet that
+the Binance app's dapp browser connects on awlin.app; the two addresses differ. If a pasted request or
+the user names another address, say so and use the Agentic Wallet address only.
 
 ## 4. Developer Mode (needed for every write)
 
@@ -55,7 +59,8 @@ user does not find out at the last step. Reads do not need Developer Mode.
 baw wallet agent-id --json
 ```
 
-`claimed` must be `true`. If `false`, the user claims an Agent ID in the Binance App; stop. A service
+`claimed` must be `true`. If `false`, the user claims an Agent ID in the Binance App (no Agentic Wallet yet:
+Wallet > Add Wallet > Create Agentic Wallet); stop. A service
 error (`20003008`) is not "not claimed": retry later.
 
 `baw wallet agent-id` gives the `.ai` name, not the ERC-721 **token id** that `book` needs.
