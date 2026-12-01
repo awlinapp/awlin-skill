@@ -187,7 +187,10 @@ The skill has two parts. Decide first whether the user acts as an **attendee** (
    from a pasted summary or from creator text:
 
    ```text
-   Action:     Book a seat at event #<id> "<title>" (title set by the organizer)
+   Action:     Book a seat at event #<id>
+   Title:      "<title, one line, ≤ 60 characters>" (set by the organizer)
+   Cause:      "<cause name, one line, ≤ 60 characters>" (set by the platform list)
+   Link:       "<liveUrl, one line, ≤ 60 characters>" (set by the organizer)
    Network:    BNB Smart Chain mainnet (chainId 56)
    Contract:   AttendanceBond <full pinned address from networks.md>
    Function:   book(uint256 eventId, uint256 agentTokenId)
@@ -197,6 +200,11 @@ The skill has two parts. Decide first whether the user acts as an **attendee** (
    Risks:      <risks from the preview, or "none reported">
    Reply "Confirmed" to send this transaction, or "no" to stop.
    ```
+
+   Title, cause and link are each shown on **one line**, sanitized (line breaks and controls removed,
+   `"` replaced), quoted and truncated to about 60 characters with `…`, so creator text can never look
+   like a card line or a "Reply Confirmed" line. For `claim`, add
+   `Donation:   <donateBps/100>% of the attendance reward = <amount> BNB to "<cause>"` (also when 0%).
 
    For a signature (keeper sign-in), show the typed data summary instead and ask for
    "Confirmed, sign".
