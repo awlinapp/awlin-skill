@@ -63,8 +63,10 @@ of tickets sold."
 - The NET (gross − fee) is split `organizerBps / attendeesBps / causeBps` (bps, 10000 = 100%).
 - The attendees part is the **attendance reward** pot: fixed once Held and `payoutReleaseAt` is
   reached, divided equally among the N seats that committed every opened code
-  (`rewardPerSeat = pot / N`). Shares not claimed by `claimDeadline`, and shares of invalid
-  commitments, go to the cause (`sweepReward`). If N = 0 the whole pot goes to the cause. Not guaranteed to any attendee.
+  (`rewardPerSeat = pot / N`). If N = 0 the whole pot goes to the cause. On v6.1, shares of invalid
+  commitments go to the cause with `forfeitInvalid` after settle; valid unclaimed shares stay
+  claimable with no time limit. On v4, shares not claimed by `claimDeadline` (and invalid
+  commitments) go to the cause (`sweepReward`). Not guaranteed to any attendee.
 - Rounding remainders go to the cause.
 - Computed at settlement on `price × booked` (seats booked at the end), not per sale.
 - **The split cannot be changed after creation.** The contract has no setter for `organizerBps`,
@@ -96,8 +98,8 @@ Checks: 7000 + 2000 + 1000 = 10000 ✓; attendeesBps 2000 is in 1000..5000 ✓; 
 Full house (100 seats): gross 1 BNB → fee 0.05, organizer 0.665, attendance reward pot 0.190, cause
 0.095. If 80 seats check in, `rewardPerSeat` = 0.190 / 80 = 0.002375 BNB, and the 20 no-show deposits
 (20 × 0.005 = 0.1 BNB) go to the cause. Each attendee pays 0.015 BNB per seat; a present attendee gets the
-0.005 deposit back as soon as the event is Held, plus the reward share if claimed from payout Thursday
-until `claimDeadline`.
+0.005 show-up deposit back as soon as the event is Held, plus the reward share if claimed from payout
+Thursday, with no time limit on v6.1 (new events are created on the v6.1 Bond).
 
 Compute with integers in wei, floor division, exactly like `_netSplit`:
 
@@ -124,8 +126,8 @@ PY
 4. Show a full summary: title, start/end in the user's time zone and UTC, mode, window, capacity,
    deposit and price in BNB, cause name + address, split in bps and in BNB per ticket and at full
    capacity, fee, and: "The split, price, deposit, cause and dates cannot be changed after creation.
-   Present attendees claim the deposit once Held; the attendance reward is paid by the same `claim`
-   from payout Thursday until the claim deadline."
+   Present attendees claim the show-up deposit once Held; the attendance reward is paid by the same
+   `claim` from payout Thursday, with no time limit."
 5. Simulate: `cast call --from $ME $C "createEvent((string,string,uint128,uint128,uint32,uint64,uint64,uint32,address,uint8,uint16,uint16,uint16,bool),uint256)(uint256)" "<tuple>" <token> --rpc-url $R`
    (gives the next event id if it would succeed).
 6. Preview: `--value 0 --inputData $(cast calldata "createEvent((...),uint256)" "<tuple>" <token>)`. Show,

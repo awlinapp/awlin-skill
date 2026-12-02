@@ -41,10 +41,14 @@ Books one seat for `<me>`. `msg.value` must be exactly `deposit + price`.
    If it reverts, decode with [status-errors-bans.md](status-errors-bans.md), explain, stop.
 6. Tell the user, before preview:
    - event title, start time (user's time zone), cause name;
-   - **amount: `cast from-wei $VALUE` BNB** = deposit X BNB (refundable if you check in, or if the
-     event is canceled / not held) + ticket Y BNB;
-   - if you do not check in, the deposit goes to the cause;
-   - cancel deadline: `startTime − 1 h`, full refund until then;
+   - **amount: `cast from-wei $VALUE` BNB** = show-up deposit X BNB + ticket Y BNB;
+   - show-up deposit: you can claim it back, together with your share of the attendance reward if
+     any, after you check in with a valid code. On v6.1 there is no time limit to claim. It cannot
+     be recovered if you are absent or your code is invalid: it then goes to the cause. If the event
+     code is never opened, or the event is canceled, the full deposit (plus the ticket) can be
+     claimed back. On a v4 event, claims close at `claimDeadline`;
+   - cancel deadline: `startTime − BOOKING_CANCEL_CUTOFF()` (3540 s on v6.1, 3600 s on v4), full
+     refund of deposit + price until then;
    - this token can book this event at most twice;
    - during the event, a personal code appears on the Awlin player: the user types it to the agent,
      which prepares the check-in and asks for "Confirmed" ([attendee-checkin.md](attendee-checkin.md)).
@@ -64,9 +68,9 @@ Books one seat for `<me>`. `msg.value` must be exactly `deposit + price`.
 
 ## Cancellation deadline warning
 
-Cancel deadline = `startTime − 3600` (contract: `cancelBooking` reverts `BookingClosed` when
-`now + 3600 > startTime`). It is not exposed as a view; compute it from `getEvent.startTime` and
-check `BOOKING_CANCEL_CUTOFF()` = 3600.
+Cancel deadline = `startTime − BOOKING_CANCEL_CUTOFF()` (contract: `cancelBooking` reverts
+`BookingClosed` when `now + CUTOFF > startTime`). It is not exposed as a view; compute it from
+`getEvent.startTime` and the cutoff on that Bond: **3540 s on v6.1**, **3600 s on v4**.
 
 - When the user books, tell them the cancel deadline.
 - If the agent can schedule messages, warn the user once **before** the deadline (suggested: 24 h and
@@ -84,7 +88,7 @@ Pays `deposit + price` back to `<me>` (no platform fee; the network fee, gas, is
 |---|---|
 | unknown event | `UnknownEvent` |
 | no seat for `<me>` | `NotBooked` |
-| event canceled by the organizer, or `now + 3600 > startTime` | `BookingClosed` |
+| event canceled by the organizer, or `now + BOOKING_CANCEL_CUTOFF() > startTime` | `BookingClosed` |
 
 If the **organizer canceled the event**, `cancelBooking` reverts: use `claim(eventId, 0)` instead to get
 deposit + price back ([attendee-claim.md](attendee-claim.md)).
@@ -92,7 +96,7 @@ deposit + price back ([attendee-claim.md](attendee-claim.md)).
 ### Flow
 
 1. The user explicitly asks to cancel this booking (event named or confirmed).
-2. Check `seats(id, me).booked == true` and `now + 3600 <= startTime`.
+2. Check `seats(id, me).booked == true` and `now + BOOKING_CANCEL_CUTOFF() <= startTime`.
 3. Tell the user: refund `deposit + price` BNB to `<me>`; if this was the token's **2nd** booking on
    this event, the token cannot book this event again; if it was the 1st, it can book once more.
    (Count bookings with `Booked` logs filtered by `eventId` and `agentTokenId`.)

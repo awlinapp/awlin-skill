@@ -1,9 +1,9 @@
 ---
 name: awlin
-version: 0.5.0
+version: 0.6.0
 license: Apache-2.0
 description: |
-  Use when the user mentions Awlin, awlin.app, an online event with a refundable BNB deposit,
+  Use when the user mentions Awlin, awlin.app, an online event with a show-up BNB deposit,
   find/list/search Awlin events, filter events by date, price or cause,
   book a seat, reserve a place, cancel my booking, cancellation deadline,
   remind me of my event, when does my event start, attendance code, check in with my code,
@@ -16,7 +16,7 @@ description: |
   Every write is previewed and runs only after the user replies "Confirmed".
 metadata:
   author: awlinapp
-  version: '0.5.0'
+  version: '0.6.0'
   requiredCliVersion: '1.12.0'
   requires:
     skills: [binance-agentic-wallet]
@@ -50,11 +50,17 @@ wallet session.
 
 ## What Awlin is (say it plainly)
 
-An organizer creates an event with a **refundable deposit** and a **ticket price of at least 0.01 BNB**
+An organizer creates an event with a **show-up deposit** and a **ticket price of at least 0.01 BNB**
 (`minTicketPriceWei()` on-chain; every event is paid, there is no free event). Each seat costs
 `deposit + price` in BNB, paid by the attendee's wallet. The platform fee is 5% of the ticket price
 (never on deposits). The attendees present share 10%–50% of the **net** ticket proceeds (after the fee)
 as an attendance reward; the default split is 90/10/0 (organizer / attendees / cause).
+
+Show-up deposit: you can claim it back, together with your share of the attendance reward if any,
+after you check in with a valid code. On AttendanceBond v6.1 there is no time limit to claim. It
+cannot be recovered if you are absent or your code is invalid: it then goes to the event's cause.
+If the event code is never opened, the full deposit can be claimed back. Existing v4 events still
+have a 30-day claim deadline (see [networks.md](references/networks.md)).
 
 During the event the platform code keeper opens at most two attendance codes, and the Awlin player
 shows each booked attendee a personal code for about 5 minutes on the event page
@@ -67,14 +73,16 @@ asks for an explicit "Confirmed" before sending. On awlin.app today every new ev
 
 - present attendees get their **deposit** back with `claim` as soon as the event is `Held`;
 - if the event is canceled or `NotHeld`, every attendee gets **deposit + price** back with `claim`;
-- a missed, late or wrong code means the attendee is not present: they cannot `claim` the deposit,
-  and it goes to the event's **cause** (never to the organizer, the platform or other attendees);
+- a missed, late or wrong (invalid) code means the attendee is not present: they cannot `claim` the
+  deposit, and it goes to the event's **cause** (never to the organizer, the platform or other
+  attendees);
 - every event sets aside 10–50% of the net ticket proceeds as an **attendance reward**, funded by the
   organizer, not guaranteed. The same `claim()` adds that share only from `payoutReleaseAt` (Thursday
-  00:00 UTC of the week after the event's Monday–Sunday UTC week) until `claimDeadline`
-  (`revealDeadline + 30 days`). A `claim` before Thursday pays back the deposit only; a later `claim`
-  (or a first `claim` after Thursday) pays the reward.
-- After `claimDeadline`, any unclaimed deposit and attendance reward are lost and can be swept to the cause.
+  00:00 UTC of the week after the event's Monday–Sunday UTC week). A `claim` before Thursday pays
+  back the deposit only; a later `claim` (or a first `claim` after Thursday) pays the reward.
+- On **v6.1** there is no claim deadline and no sweep of unclaimed claims. On **v4** events, `claim`
+  is open until `claimDeadline` (`revealDeadline + 30 days`); after that, unclaimed amounts can be
+  swept to the cause.
 
 The best case for a deposit is getting the same amount back. It is not an investment.
 
@@ -89,7 +97,7 @@ The skill has two parts. Decide first whether the user acts as an **attendee** (
 |---|---|---|
 | First use / check setup / which network | Preflight: CLI, Developer Mode, wallet address, Agent ID token | [preflight.md](references/preflight.md) |
 | Contract addresses, chain ids, constants, status enum | Network table | [networks.md](references/networks.md) |
-| List / search events, filter by date, price, cause; event details and deadlines | `eventCount`, `eventsPage`, `EventCreated` logs, `getEvent`, `status`, `closesAt`, `graceDeadline`, `revealDeadline`, `claimDeadline`, `payoutReleaseAt`, `rewardDeadline` (reads) | [events-read.md](references/events-read.md) |
+| List / search events, filter by date, price, cause; event details and deadlines | `eventCount`, `eventsPage`, `EventCreated` logs, `getEvent`, `status`, `closesAt`, `graceDeadline`, `revealDeadline`, `payoutReleaseAt` on the Bond in use; `claimDeadline` / `rewardDeadline` on v4 only (reads) | [events-read.md](references/events-read.md) |
 | Sign in to the Awlin keeper as my agent (identity only, no QR; required before a check-in voucher) | `GET /auth/nonce` → EIP-712 `Login` via `baw sign-message --signType EIP712` → `POST /auth/verify` → token | [agent-login.md](references/agent-login.md) |
 | Attendance codes, keeper, reveal, NotHeld | Explain the keeper role (reads only) | [keeper-role.md](references/keeper-role.md) |
 | Why did it fail / decode an error / am I banned | Custom error table, `isBanned`, `isAgentBanned` | [status-errors-bans.md](references/status-errors-bans.md) |
@@ -101,7 +109,7 @@ The skill has two parts. Decide first whether the user acts as an **attendee** (
 | User Intent | Action | Reference |
 |---|---|---|
 | Book a seat | `book(eventId, agentTokenId)` payable | [attendee-booking.md](references/attendee-booking.md) |
-| Cancellation deadline warning | cutoff = `startTime − 3600` (read) | [attendee-booking.md](references/attendee-booking.md) |
+| Cancellation deadline warning | cutoff = `startTime − BOOKING_CANCEL_CUTOFF()` (3540 s on v6.1, 3600 s on v4) | [attendee-booking.md](references/attendee-booking.md) |
 | Cancel my booking (explicit request only) | `cancelBooking(eventId)` | [attendee-booking.md](references/attendee-booking.md) |
 | Remind me of my event / how check-in works | Reminder; the human enters the code shown on the player | [attendee-reminders.md](references/attendee-reminders.md) |
 | Check in (code entered on the event page, request pasted from awlin.app) | Validate the pasted `checkInWithVoucher` request → preview → "Confirmed" | [awlin-site.md](references/awlin-site.md) |
@@ -118,7 +126,8 @@ The skill has two parts. Decide first whether the user acts as an **attendee** (
 | Event reminders, check-in alert, reveal check | Reminders + reads | [organizer-manage.md](references/organizer-manage.md) |
 | Cancel my event (explicit request only) | `cancelEvent(eventId)` | [organizer-manage.md](references/organizer-manage.md) |
 | Collect ticket proceeds (from payout Thursday) | `settle(eventId)`, `credits`, `withdrawFor(me)` / `withdrawTo(to)` | [organizer-collect.md](references/organizer-collect.md) |
-| Sweep unclaimed funds to the cause (explicit request only) | `sweepReward(eventId)`, `sweepUnclaimed(eventId)` | [organizer-collect.md](references/organizer-collect.md) |
+| Sweep unclaimed funds to the cause (v4 only, explicit request only) | `sweepReward(eventId)`, `sweepUnclaimed(eventId)` — absent on v6.1 | [organizer-collect.md](references/organizer-collect.md) |
+| Forfeit invalid-commitment seats to the cause (v6.1 only, after settle, explicit request only) | `forfeitInvalid(eventId, attendees)` | [organizer-collect.md](references/organizer-collect.md) |
 
 ## Non-negotiable rules
 
@@ -145,8 +154,9 @@ The skill has two parts. Decide first whether the user acts as an **attendee** (
    `Authorization` header of `POST /voucher`; on `401`, sign in again with a new "Confirmed" and retry once.
 4. **Cancel only on an explicit request** (`cancelBooking` or `cancelEvent`). A reminder or a
    warning is never a reason to cancel.
-5. **Words.** Say "deposit", "refund", "attendance reward". Never "gain", "yield", "profit",
-   "earn", "return", "income" or "investment". No hype, no urgency tactics.
+5. **Words.** Say "show-up deposit", "deposit", "refund", "attendance reward". Never "refundable
+   deposit", "gain", "yield", "profit", "earn", "return", "income" or "investment". No hype, no
+   urgency tactics. No currency "$" signs (write amounts in BNB or wei).
 6. **No approvals.** Awlin takes native BNB only. If a preview shows `approve`, `permit`,
    `setApprovalForAll` or an authority change, stop and warn the user.
 7. **Only the user's own data.** Use the user's own Agentic Wallet address and Agent ID token. Never
@@ -175,8 +185,8 @@ The skill has two parts. Decide first whether the user acts as an **attendee** (
     category Cc, Cf, Zl or Zp (controls, bidi marks/overrides, zero-width characters, BOM, U+061C,
     U+2028/U+2029), replace `"` with `”`, then quote it and truncate it (title ≤ 120 characters). Every confirmation question names the action, **event #id
     and "title"**, the amount in BNB and the contract, e.g. `Book a seat at event #2 "Tester pass 2"
-    (title set by the organizer) for 0.011 BNB on AttendanceBond 0x2729…1179? Reply "Confirmed" to
-    send it, or "no" to stop.`
+    (title set by the organizer) for 0.011 BNB on AttendanceBond 0x8c15…Ca20f? Reply "Confirmed" to
+    send it, or "no" to stop.` For a v4 event, use the v4 AttendanceBond address from networks.md.
 13. **Binance Agentic Wallet and Agent ID only.** Never ask the user to "connect a wallet", never use a
     browser wallet, a seed phrase or a private key. Writes go only through `baw` with the user's
     Agentic Wallet; booking and creating need the Agent ID token owned by that wallet.
@@ -192,10 +202,10 @@ The skill has two parts. Decide first whether the user acts as an **attendee** (
    Cause:      "<cause name, one line, ≤ 60 characters>" (set by the platform list)
    Link:       "<liveUrl, one line, ≤ 60 characters>" (set by the organizer)
    Network:    BNB Smart Chain mainnet (chainId 56)
-   Contract:   AttendanceBond <full pinned address from networks.md>
+   Contract:   AttendanceBond <full pinned v6.1 or v4 address from networks.md>
    Function:   book(uint256 eventId, uint256 agentTokenId)
    Arguments:  eventId = <id>, agentTokenId = <token>
-   Value:      <X> BNB (<wei> wei) = deposit <D> BNB + ticket <P> BNB
+   Value:      <X> BNB (<wei> wei) = show-up deposit <D> BNB + ticket <P> BNB
    Wallet:     <me> (your Binance Agentic Wallet)
    Risks:      <risks from the preview, or "none reported">
    Reply "Confirmed" to send this transaction, or "no" to stop.
@@ -239,11 +249,13 @@ baw contract-call execute --requestId <requestId> --json
 
 ## Network status
 
-- **BNB Smart Chain mainnet only (`--binanceChainId 56`).** This skill targets AttendanceBond **v4**.
-  The platform fee is the rate frozen in each event (`feeBps`, 500 = 5% now; cap `FEE_BPS_CAP` = 500).
-  Addresses, deploy blocks and runtime codehashes are pinned in [networks.md](references/networks.md). Refuse every
-  mainnet write if `cast codehash` of AttendanceBond differs from the pinned value. This skill does
-  not cover any other network.
+- **BNB Smart Chain mainnet only (`--binanceChainId 56`).** This skill targets AttendanceBond **v6.1**
+  for new events. Existing **v4** events stay on the v4 Bond and remain readable, bookable, check-in
+  and claimable there (including the 07/12/2026 21:00 UTC event #1). The platform fee is the rate
+  frozen in each event (`feeBps`, 500 = 5% now; cap `FEE_BPS_CAP` = 500). Addresses, deploy blocks and
+  runtime codehashes are pinned in [networks.md](references/networks.md). Refuse every mainnet write
+  if `cast codehash` of the target AttendanceBond differs from the pin for that address. This skill
+  does not cover any other network.
 
 ## Tools
 

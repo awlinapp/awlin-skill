@@ -32,9 +32,9 @@ Template:
 > code to me: I will prepare the check-in from the wallet that holds your seat and ask you to reply
 > "Confirmed". I can't see the code myself.
 > If the event has two codes, both are needed (code #1 first).
-> If you don't check in, or check in late or with a wrong code, your deposit of <deposit> BNB goes to <cause name>.
+> If you don't check in, or check in late or with a wrong or invalid code, your show-up deposit of <deposit> BNB goes to <cause name>.
 
-Before start, add: "You can no longer cancel (deadline was <startTime − 1 h>)" when it has passed.
+Before start, add: "You can no longer cancel (deadline was <startTime − BOOKING_CANCEL_CUTOFF()>)" when it has passed.
 
 In the reminder at start (or 1 h before), if there is no valid keeper token for `<me>` in memory, add:
 "Before the code appears, I need a one-time keeper sign-in (a signature only, no transaction, no
@@ -47,5 +47,5 @@ funds) so the keeper can issue your check-in voucher. Shall I prepare it?" Then 
   keeper reveals (at most 24 h), then `Held` or `NotHeld`.
 - Tell the user when the outcome is final and offer the claim ([attendee-claim.md](attendee-claim.md)).
   Every event has an attendance reward: it is added to `claim` from `payoutReleaseAt` (Thursday 00:00
-  UTC after the event's Monday–Sunday UTC week) until `claimDeadline`. After `claimDeadline`, any
-  unclaimed deposit and attendance reward are lost and can be swept to the cause.
+  UTC after the event's Monday–Sunday UTC week). On v6.1 there is no time limit to claim. On a v4
+  event, claims close at `claimDeadline`; after that, unclaimed amounts can be swept to the cause.

@@ -5,6 +5,7 @@ Only for events where `getEvent(id).organizer == <me>`.
 ## Track bookings and seats (reads)
 
 ```bash
+# $EV is EV61 or EV4 from events-read.md, matching the Bond that holds this event.
 cast call $C "getEvent(uint256)(${EV})" <id> --rpc-url $R --json   # booked = field 5, capacity = field 2
 ```
 
@@ -27,7 +28,7 @@ player visible. The creator never sees a code in advance and has nothing to type
 
 | When | Message / check |
 |---|---|
-| `startTime − 1 h` (H-1) | "Your Awlin event <title> starts at <start>. Open the Awlin screen for this event and keep it visible during the whole event: the code moment is random. Attendees can no longer cancel from now on." |
+| `startTime − BOOKING_CANCEL_CUTOFF()` (3540 s on v6.1, 3600 s on v4) | "Your Awlin event <title> starts at <start>. Open the Awlin screen for this event and keep it visible during the whole event: the code moment is random. Attendees can no longer cancel from now on." |
 | `startTime` | "Your event is starting. Open the Awlin screen now and keep it visible all event; the code moment is random." |
 | Live, before the first code opens | `cancelEvent` is still possible while `codesOpened == 0` (status Scheduled). Mention only if the user asks about canceling. |
 | About 10 min before `endTime` (Live only; not on awlin.app yet) | "Your live ends at <end>. About 10 minutes before you stop, press **I'm finishing** on the Awlin screen: the second attendance code then appears within a few minutes, while your audience is still there. If you don't press it, the second code appears automatically in the last minutes of the event." |

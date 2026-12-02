@@ -26,9 +26,9 @@ startTime ── keeper opens code(s) at a random moment not disclosed in advanc
 closesAt        = endTime + checkInWindow (Live)   |   endTime (Premiere)
 graceDeadline   = closesAt + 2 h       (voucher check-in still accepted; status stays Scheduled)
 revealDeadline  = graceDeadline + 24 h (keeper must reveal every opened code by then)
-claimDeadline   = revealDeadline + 30 days (deposit and attendance reward)
 payoutReleaseAt = Thursday 00:00 UTC of the week after endTime's Monday–Sunday UTC week
-rewardDeadline  = claimDeadline once revealed, else 0 (reward paid from payoutReleaseAt until then)
+claimDeadline   = v4 only: revealDeadline + 30 days (absent on v6.1; claims have no time limit)
+rewardDeadline  = v4 only: equals claimDeadline once revealed, else 0 (absent on v6.1)
 ```
 
 Outcome (`status`):
@@ -48,7 +48,8 @@ keeper publishes the event code on chain with `revealCode`.
 
 ## What an agent may say and do
 
-- Read-only checks: `codesOpened`, `revealedMask`, `revealedAt`, `status`, deadlines. "Has the keeper
+- Read-only checks: `codesOpened`, `revealedMask`, `revealedAt`, `status`, `closesAt`, `graceDeadline`,
+  `revealDeadline`, `payoutReleaseAt` (and on v4 only, `claimDeadline` / `rewardDeadline`). "Has the keeper
   revealed?" = `revealedMask` covers every opened code (`codesOpened == 1` → mask 1; `2` → mask 3) and
   `revealedAt > 0`.
 - Remind the organizer that the premiere plays inside the Awlin player on the event page

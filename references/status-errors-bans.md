@@ -16,11 +16,11 @@ Plain-language seat states:
 | Data | Say |
 |---|---|
 | `booked = false` | No seat for this wallet on this event |
-| `booked`, status Scheduled, before start | Seat booked; cancel possible until `startTime − 1 h` |
+| `booked`, status Scheduled, before start | Seat booked; cancel possible until `startTime − BOOKING_CANCEL_CUTOFF()` |
 | `booked`, `checkedMask` 0 after the window | No check-in recorded for this wallet |
 | `booked`, `claimed = true` | Already claimed |
 | `booked`, `checkedMask` bit 0 set (bit 1 too if two codes) | Check-in recorded; presence is proven only after the reveal |
-| Held, `isPresent = true`, `claimed = false` | Deposit claimable until `claimDeadline`; attendance reward added only in `[payoutReleaseAt, claimDeadline]` |
+| Held, `isPresent = true`, `claimed = false` | Show-up deposit claimable now; attendance reward added from `payoutReleaseAt`. On v6.1 there is no claim deadline. On v4, both must be claimed by `claimDeadline`. |
 | Held, `isPresent = false` | Presence not proven (missed, late or wrong code): the deposit goes to the cause |
 
 Event status enum: see [networks.md](networks.md).
@@ -42,19 +42,19 @@ A simulation (`cast call`) or a failed preview shows revert data. The first 4 by
 | `0xbe77fe3a` | `AlreadyBooked` | wallet already has a seat, or token locked (active seat or 2 bookings used) | One seat per wallet; max 2 bookings per Agent ID per event |
 | `0x0fda6d97` | `NotBooked` | no seat for this wallet | — |
 | `0x52df9fe5` | `SoldOut` | capacity reached | — |
-| `0x76944ced` | `BookingClosed` | book after start or on a canceled event; cancelBooking after `startTime − 1 h` or on a canceled event | After an organizer cancel, use `claim` for the refund |
+| `0x76944ced` | `BookingClosed` | book after start or on a canceled event; cancelBooking after `startTime − BOOKING_CANCEL_CUTOFF()` or on a canceled event | After an organizer cancel, use `claim` for the refund |
 | `0x788a686f` | `WrongPayment` | `--value` ≠ deposit + price (or a plain BNB transfer) | Recompute the value from `getEvent` |
 | `0xaba58c12` | `CodeIndex` | keeper-only | Not an agent action |
 | `0x45a7ad47` | `CodeNotOpen` | check-in for a code not opened, outside its window, on a canceled event, or code #2 before code #1 | Explain; give code #1 first; no retry with a guessed code |
 | `0x9e3ba915` | `WrongCode` | voucher `codeHash` does not match the on-chain code hash (or keeper reveal mismatch) | Do not submit; request a fresh voucher only if the human re-reads the code in time |
 | `0xa89ac151` | `AlreadyRevealed` | keeper-only | — |
-| `0x67ab76a4` | `ClaimPeriodOver` | Held claim after `claimDeadline` | After `claimDeadline`, any unclaimed deposit and attendance reward are lost and can be swept to the cause. |
+| `0x67ab76a4` | `ClaimPeriodOver` | **v4 only.** Held claim after `claimDeadline` | On v4, after `claimDeadline`, unclaimed amounts can be swept to the cause. This error does not exist on v6.1. |
 | `0x87740a03` | `CodeTooShort` | keeper-only | — |
 | `0x969bf728` | `NothingToClaim` | Held but presence not proven; or zero credits on withdraw | Explain; no retry |
 | `0x646cf558` | `AlreadyClaimed` | seat already claimed | — |
 | `0x90b8ec18` | `TransferFailed` | receiving address rejected BNB | Use a wallet that accepts BNB |
 | `0xcd4e6167` | `FeeTooHigh` | owner-only | — |
-| `0x085de625` | `TooEarly` | `settle` before `payoutReleaseAt`; `sweepReward` before `rewardDeadline` (= `claimDeadline` once revealed) | Wait |
+| `0x085de625` | `TooEarly` | `settle` before `payoutReleaseAt`; on v4, `sweepReward` before `rewardDeadline` (= `claimDeadline` once revealed) | Wait |
 | `0xbf8afee0` | `DonationNotAllowed` | `donateBps` > 10000, or > 0 when the event does not invite donations | Use 0, or a valid percentage |
 | `0x96ba17ce` | `CauseNotAllowed` | createEvent with an inactive / unlisted cause, or cause = creator | Pick an active cause from `causesPage` |
 | `0x31e884b8` | `CauseExists` | owner-only | — |
