@@ -121,7 +121,9 @@ PY
    9000/1000/0, window 600 s, inviteDonations false. The title and link the user gives become public
    on-chain text: tell them not to put personal data in them. The user can also fill the form at
    `https://awlin.app/organize/?new=1` and paste its **Use with my Binance agent** request
-   ([awlin-site.md](awlin-site.md)).
+   ([awlin-site.md](awlin-site.md)). If they need the event visible on awlin.app today, that form
+   (or its pasted request) is the path to use: the pinned `to` will be the v4 Bond. Do not create a
+   v6.1 event in plain English and then give the site event link.
 3. Validate locally (table above) **and the Awlin floors**; refuse on any floor failure.
 4. Show a full summary: title, start/end in the user's time zone and UTC, mode, window, capacity,
    deposit and price in BNB, cause name + address, split in bps and in BNB per ticket and at full
@@ -133,4 +135,7 @@ PY
 6. Preview: `--value 0 --inputData $(cast calldata "createEvent((...),uint256)" "<tuple>" <token>)`. Show,
    ask `Create event "<title>" on <start> (deposit X BNB, ticket Y BNB, split o/a/c, cause <name>)? The
    split cannot be changed later. Reply "Confirmed" to proceed, or "no" to stop.`, execute only after an explicit "Confirmed".
-7. After mining, read `eventCount()` / the `EventCreated` log and give the event id.
+7. After mining, read `eventCount()` / the `EventCreated` log and give the event id **and the Bond
+   address used**. If the event is on the v6.1 Bond, never present `https://awlin.app/event/?id=<id>`:
+   say the event is not yet on awlin.app (that URL would show the v4 event with the same id) and give
+   only the pinned v6.1 AttendanceBond address and the id.

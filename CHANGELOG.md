@@ -16,6 +16,11 @@
   recoverable if absent or the code is invalid). Never "refundable deposit".
 - Agent ID registry unchanged: `0x60B9262456dE011F7d15a54CdD8c48bAaa8B022F`. Access remains Binance
   Agentic Wallet and Agent ID only.
+- Event ids are per contract. While awlin.app still serves v4, never present
+  `https://awlin.app/event/?id=<id>` for a v6.1 event (give the v6.1 Bond address and the id, and say
+  the event is not yet on awlin.app). If the same id exists on both Bonds, list both and do no book
+  or claim until the user explicitly chooses. A pasted request is still processed as-is (pinned `to`
+  + codehash). Any AttendanceBond address not in the networks table is out of scope.
 
 
 ## 0.5.0 - 2026-12-01

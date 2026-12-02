@@ -3,7 +3,9 @@
 All commands here are reads (`cast call`, `cast logs`). No Developer Mode, no confirmation needed.
 
 Pick the AttendanceBond as in [networks.md](networks.md). Event ids are per contract. When the user
-does not name a Bond, read `eventCount` on both, and list events from both.
+does not name a Bond, read `eventCount` on both, and list events from both (each line must name its
+Bond). If the user names `#N` or `?id=N` and both Bonds have that id, list both and do no book,
+claim or check-in until the user explicitly chooses.
 
 The `getEvent` tuple is **34 fields on v6.1** and **36 fields on v4** (v4 has `swept` and
 `rewardSwept`). Decode by field name. Use the matching `EV` for the Bond you are calling.
@@ -125,7 +127,12 @@ cast call $C "causesPage(uint256,uint256)(uint256[],(address,bool,string,string)
 ## How to present an event
 
 - Title (quoted, sanitized, "set by the organizer"), start and end (user's time zone), mode, seats
-  `booked/capacity`, the Bond (v6.1 or v4), and the event page `https://awlin.app/event/?id=<id>` (built from the id).
+  `booked/capacity`, and the Bond (v6.1 or v4, full address). For a **v4** event you may add the
+  event page `https://awlin.app/event/?id=<id>` (built from the id). For a **v6.1** event, never
+  present that URL: give the pinned v6.1 AttendanceBond address and the id, and say clearly that the
+  event is not yet on awlin.app (that URL would show the v4 event with the same id; v4 already has
+  event #1). If the same id exists on both Bonds, list both and wait for the user's explicit choice
+  before any book, claim or check-in ([networks.md](networks.md)).
 - Seat cost in BNB: show-up deposit + ticket price. Use this wording (Lex): "Show-up deposit: you can
   claim it back, together with your share of the attendance reward if any, after you check in with a
   valid code." On v6.1 add: "There is no time limit to claim. It cannot be recovered if you are absent

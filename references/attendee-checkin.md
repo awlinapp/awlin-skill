@@ -6,9 +6,11 @@ code by itself.
 
 There are two ways in, both ending in the same `checkInWithVoucher` preview and "Confirmed":
 
-- **A. On the event page (what awlin.app offers):** the attendee enters the presence code on
-  `https://awlin.app/event/?id=<id>`; the page gets the voucher and gives a request without the code.
-  Validate and preview it with [awlin-site.md](awlin-site.md). The agent never sees the code.
+- **A. On the event page (what awlin.app offers, v4 events only):** the attendee enters the presence
+  code on `https://awlin.app/event/?id=<id>`; the page gets the voucher and gives a request without
+  the code. Validate and preview it with [awlin-site.md](awlin-site.md). The agent never sees the
+  code. Never send a v6.1 attendee to that URL (it would show the v4 event with the same id); for a
+  v6.1 event use way B and name the v6.1 Bond and the id only.
 - **B. Typed to the agent (computer agents):** the attendee types the code to the agent, which follows
   this file (keeper sign-in, `POST /voucher`, voucher checks, preview).
 

@@ -63,13 +63,15 @@ If the event code is never opened, the full deposit can be claimed back. Existin
 have a 30-day claim deadline (see [networks.md](references/networks.md)).
 
 During the event the platform code keeper opens at most two attendance codes, and the Awlin player
-shows each booked attendee a personal code for about 5 minutes on the event page
-(`https://awlin.app/event/?id=<id>`). The **human attendee** reads the code and either enters it on the
-event page, which prepares a check-in request without the code for the agent
-([awlin-site.md](references/awlin-site.md)), or types it to the agent, which gets the voucher and
-prepares the check-in ([attendee-checkin.md](references/attendee-checkin.md)). Either way the agent
-asks for an explicit "Confirmed" before sending. On awlin.app today every new event is a **Premiere**
-(Live events are coming soon). After the event:
+shows each booked attendee a personal code for about 5 minutes. For a **v4** event the player is on
+the event page (`https://awlin.app/event/?id=<id>`). For a **v6.1** event, never give that URL (it
+would show the v4 event with the same id); give the pinned v6.1 Bond address and the id, and say the
+event is not yet on awlin.app ([networks.md](references/networks.md)). The **human attendee** reads
+the code and either enters it on the v4 event page, which prepares a check-in request without the
+code for the agent ([awlin-site.md](references/awlin-site.md)), or types it to the agent, which gets
+the voucher and prepares the check-in ([attendee-checkin.md](references/attendee-checkin.md)). Either
+way the agent asks for an explicit "Confirmed" before sending. On awlin.app today every new event is
+a **Premiere** (Live events are coming soon). After the event:
 
 - present attendees get their **deposit** back with `claim` as soon as the event is `Held`;
 - if the event is canceled or `NotHeld`, every attendee gets **deposit + price** back with `claim`;
@@ -251,11 +253,16 @@ baw contract-call execute --requestId <requestId> --json
 
 - **BNB Smart Chain mainnet only (`--binanceChainId 56`).** This skill targets AttendanceBond **v6.1**
   for new events. Existing **v4** events stay on the v4 Bond and remain readable, bookable, check-in
-  and claimable there (including the 07/12/2026 21:00 UTC event #1). The platform fee is the rate
-  frozen in each event (`feeBps`, 500 = 5% now; cap `FEE_BPS_CAP` = 500). Addresses, deploy blocks and
-  runtime codehashes are pinned in [networks.md](references/networks.md). Refuse every mainnet write
-  if `cast codehash` of the target AttendanceBond differs from the pin for that address. This skill
-  does not cover any other network.
+  and claimable there (including the 07/12/2026 21:00 UTC event #1). Event ids are per contract: if
+  the user names `#N` or `?id=N` without a Bond and both Bonds have that id, list both and do no
+  book, claim or check-in until the user explicitly chooses. While awlin.app still serves v4, never
+  present `https://awlin.app/event/?id=<id>` for a v6.1 event (give the v6.1 Bond address and the id,
+  and say the event is not yet on awlin.app). A pasted request is processed as-is (pinned `to` +
+  codehash). The platform fee is the rate frozen in each event (`feeBps`, 500 = 5% now; cap
+  `FEE_BPS_CAP` = 500). Addresses, deploy blocks and runtime codehashes are pinned in
+  [networks.md](references/networks.md). Refuse every mainnet write if `cast codehash` of the target
+  AttendanceBond differs from the pin for that address, or if the address is not in that table. This
+  skill does not cover any other network.
 
 ## Tools
 

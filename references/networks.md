@@ -19,15 +19,25 @@ return this registry from `agentId()`.
 
 ### Which Bond to use
 
-- A request pasted from awlin.app: use the `to` address in the request, but only if it equals one of
-  the two pinned AttendanceBond addresses and `cast codehash` matches that row. The production site
-  still prepares v4 calls for events that live on v4 (including event #1 below).
-- The user names an event, a page `https://awlin.app/event/?id=<id>`, or a seat: read `getEvent` /
-  `eventCount` on **both** Bonds if needed; then use the Bond that actually holds that event. Never
-  assume an id on v6.1 is the same event as that id on v4.
-- New `createEvent`, and booking a seat at a v6.1 event: the v6.1 AttendanceBond.
+- A request pasted from awlin.app is processed as-is: use the `to` address in the request, but only
+  if it equals one of the two pinned AttendanceBond addresses and `cast codehash` matches that row.
+  The production site still prepares v4 calls for events that live on v4 (including event #1 below).
+- The user names an event, a page `https://awlin.app/event/?id=<id>`, or "event #N", without a Bond:
+  read `getEvent` / `eventCount` on **both** Bonds. If only one Bond has that id, use that Bond. If
+  **both** have that id, list both (quoted title, full Bond address, start time) and do **not** book,
+  claim, check in, cancel or settle until the user explicitly chooses which event. Never choose
+  silently. Never assume an id on v6.1 is the same event as that id on v4.
+- New `createEvent` in plain English, and booking a seat already known to be on v6.1: the v6.1
+  AttendanceBond. If the organizer needs the event visible on awlin.app today, use the site form
+  (`https://awlin.app/organize/?new=1`) or its pasted request (the pinned `to` will be the v4 Bond).
+  Do not create a v6.1 event in plain English and then give the site event link.
+- While awlin.app still serves AttendanceBond v4, **never** present `https://awlin.app/event/?id=<id>`
+  as the page of a v6.1 event. Give the pinned v6.1 AttendanceBond address and the event id, and say
+  clearly that the event is not yet on awlin.app (that URL would show the v4 event that has the same
+  id; v4 already has event #1, 7 December 2026, 21:00 UTC).
 - Refuse every write if `cast codehash` of the target AttendanceBond differs from the pin for that
-  address.
+  address. Any AttendanceBond address that is not in this table is out of scope; never prepare a
+  write to it.
 
 ### AttendanceBond v6.1 (current)
 
@@ -71,7 +81,7 @@ subject to `claimDeadline`. Read and write this event only on the v4 Bond.
 | Read RPC (plain `eth_call`) | `https://bsc-dataseed.bnbchain.org` (fallback `https://bsc-rpc.publicnode.com` if the dataseed rate-limits, including `cast codehash`) |
 | Read RPC for `eth_getLogs` | `https://bsc-rpc.publicnode.com` (address filter; chunks of at most 50,000 blocks). The official dataseed may reject `eth_getLogs`. |
 | Writes through `baw contract-call` | Yes (`--binanceChainId 56`), AttendanceBond only (the v6.1 or v4 address chosen above) |
-| Website (event page, prepared requests) | `https://awlin.app` (event page `https://awlin.app/event/?id=<eventId>`; see [awlin-site.md](awlin-site.md)) |
+| Website (event page, prepared requests) | `https://awlin.app` (the event page `https://awlin.app/event/?id=<eventId>` is only for events on the v4 Bond while the production site still serves v4; never give it for a v6.1 event — see [awlin-site.md](awlin-site.md)) |
 
 If `cast codehash` of the target AttendanceBond differs from the pin for that address, stop: no reads
 that lead to a preview, and no writes.

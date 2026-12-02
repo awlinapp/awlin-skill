@@ -25,10 +25,11 @@ refund claim instead).
 
 Template:
 
-> Awlin reminder: event #<id> **"<title, sanitized>"** starts at **<start, user's time zone>** (<Live|Premiere>).
-> Watch on the event page: https://awlin.app/event/?id=<id> (the Awlin player is there).
+> Awlin reminder: event #<id> on AttendanceBond <full pinned address> **"<title, sanitized>"** starts at **<start, user's time zone>** (<Live|Premiere>).
+> For a **v4** event only: Watch on the event page: https://awlin.app/event/?id=<id> (the Awlin player is there).
+> For a **v6.1** event: do not give an awlin.app/event link (it would show the v4 event with the same id). The event is not yet on awlin.app. Name the v6.1 Bond and the id only.
 > During the event, a personal presence code appears on the Awlin player for about 5 minutes.
-> When you see it, enter it on the event page and paste the request it gives you to me, or type the
+> When you see it, for a v4 event you may enter it on the event page and paste the request it gives you to me, or (v4 or v6.1) type the
 > code to me: I will prepare the check-in from the wallet that holds your seat and ask you to reply
 > "Confirmed". I can't see the code myself.
 > If the event has two codes, both are needed (code #1 first).

@@ -10,7 +10,7 @@ site; take them from [networks.md](networks.md) and the chain.
 | Page | URL | What the user does there |
 |---|---|---|
 | Events | `https://awlin.app/events/` | Browse paid events (filters `?type=`, `?ticket=`) |
-| One event | `https://awlin.app/event/?id=<eventId>` | Watch (the player is on this page), **Book**, check in, claim. Buttons **Use with my Binance agent** and **Sign in with my Binance agent** |
+| One event | `https://awlin.app/event/?id=<eventId>` | Watch (the player is on this page), **Book**, check in, claim. Buttons **Use with my Binance agent** and **Sign in with my Binance agent**. This URL is for **v4** events only while the production site still serves v4; never give it for a v6.1 event. |
 | My seats | `https://awlin.app/seats/` | The user's own seats and what they can claim |
 | Host an event | `https://awlin.app/organize/?new=1` | Organizer form; it also offers **Use with my Binance agent** |
 | Manage my event | `https://awlin.app/organize/?id=<eventId>` | Organizer: settle, withdraw or sweep |
@@ -21,9 +21,12 @@ site; take them from [networks.md](networks.md) and the chain.
 | How to connect | `https://awlin.app/faq/#connect` | Binance app dapp browser, Agentic Wallet, Developer Mode |
 | Machine-readable summary | `https://awlin.app/llms.txt` | Contracts, functions and confirmation rules for agents |
 
-When you give the user a link to an event, build it yourself from the event id:
-`https://awlin.app/event/?id=<eventId>`. Never use the organizer's `liveUrl` as "the place to
-check in": the presence code appears only on the Awlin player on the event page.
+When you give the user a link to an event, do it only for an event on the **v4** Bond, and build
+the URL yourself from that id: `https://awlin.app/event/?id=<eventId>`. While awlin.app still serves
+v4, **never** present that URL for a v6.1 event: give the pinned v6.1 AttendanceBond address and the
+id, and say the event is not yet on awlin.app (that URL would show the v4 event with the same id).
+Never use the organizer's `liveUrl` as "the place to check in": the presence code appears only on
+the Awlin player (on the v4 event page, or as shown for that event).
 
 What the site does today (2026-12-01):
 
