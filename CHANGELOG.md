@@ -24,6 +24,8 @@ Awlin is labeled **Beta**. The skill now matches the production site (awlin.app,
   instructions." and a book or createEvent request ends with a consent signature block (EIP-712
   `ConsentAcceptance` / `ConsentAcceptanceEvent`, posted to `https://awlin.app/api/consent`). The skill
   checks it field by field and signs only after "Confirmed, sign". The claim deadline line is gone.
+  Shield (13:58): `types` must exactly equal the expected schema, with no extra field or type;
+  `verifyingContract` must be absent, or else exactly its expected value (none for this message).
 - **Keeper answers.** `429` carries `Retry-After` and `retryAfter`; a new event is recorded by the keeper
   after about 1 minute (up to 2) and Reserve stays closed until then.
 - **Deleted:** the organizer "I'm finishing" button and live cut section (no such button on awlin.app; the keeper has no `/finish` or `/cut` route) and its typed-data signing steps.

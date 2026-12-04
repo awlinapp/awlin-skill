@@ -154,7 +154,14 @@ after these checks. Stop at the first failure and tell the user why:
 7. **Consent block (book and createEvent).** It is a signature of the user's acceptance of the Terms,
    with no transaction. Check it before anything is signed:
    - the typed data in the `--message` is `eth_signTypedData_v4` with `params[0]` = the user's Agentic
-     Wallet; domain exactly `{"name":"Awlin","version":"1","chainId":56}`; `message.domain` is
+     Wallet; domain exactly `{"name":"Awlin","version":"1","chainId":56}` (no other domain field);
+     `verifyingContract` must be absent, or else exactly its expected value (this consent message has
+     none, so it must be absent); EIP-712 `types` must exactly equal the expected schema, with no
+     extra field or type: only `EIP712Domain` (`name` string, `version` string, `chainId` uint256)
+     and the primary type below, with these fields in this order — `ConsentAcceptance`: `domain`
+     string, `statement` string, `wallet` address, `textSha256` bytes32, `termsOfUse` string,
+     `eventTerms` string, `charter` string, `method` string, `nonce` string, `expires` uint256; or
+     `ConsentAcceptanceEvent`: the same fields plus `eventId` uint256; `message.domain` is
      `awlin.app`; `message.wallet` is the user's wallet; `message.statement` is "I accept the Awlin
      documents named here for this wallet. Signature only: no transaction, no funds moved."; primary
      type `ConsentAcceptanceEvent` with `message.eventId` equal to the decoded event id for a `book`,
