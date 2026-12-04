@@ -43,13 +43,17 @@ Books one seat for `<me>`. `msg.value` must be exactly `deposit + price`.
    - event title, start time (user's time zone), cause name;
    - **amount: `cast from-wei $VALUE` BNB** = show-up deposit X BNB + ticket Y BNB;
    - show-up deposit: you can claim it back, together with your share of the attendance reward if
-     any, after you check in with a valid code. On v6.1 there is no time limit to claim. It cannot
+     any, after you check in with a valid code. There is no time limit to claim. It cannot
      be recovered if you are absent or your code is invalid: it then goes to the cause. If the event
-     code is never opened, or the event is canceled, the full deposit (plus the ticket) can be
-     claimed back. On a v4 event, claims close at `claimDeadline`;
-   - cancel deadline: `startTime − BOOKING_CANCEL_CUTOFF()` (3540 s on v6.1, 3600 s on v4), full
+     code is never opened (for example a video under 10 minutes or one the keeper cannot measure), or
+     the event is canceled, the full deposit (plus the ticket) can be claimed back;
+   - cancel deadline: `startTime − BOOKING_CANCEL_CUTOFF()` (3540 s), full
      refund of deposit + price until then;
    - this token can book this event at most twice;
+   - awlin.app keeps **Reserve** closed while a new event is being recorded by the keeper (about 1 minute,
+     up to 2) and for an event marked "Not held, full refund". The agent does not read the keeper to
+     check this: if the user has the event page open, ask them to look at it, and say that an event
+     with a video under 10 minutes or one the keeper cannot measure ends NotHeld with a full refund;
    - during the event, a personal code appears on the Awlin player: the user types it to the agent,
      which prepares the check-in and asks for "Confirmed" ([attendee-checkin.md](attendee-checkin.md)).
 7. Preview:
@@ -70,7 +74,7 @@ Books one seat for `<me>`. `msg.value` must be exactly `deposit + price`.
 
 Cancel deadline = `startTime − BOOKING_CANCEL_CUTOFF()` (contract: `cancelBooking` reverts
 `BookingClosed` when `now + CUTOFF > startTime`). It is not exposed as a view; compute it from
-`getEvent.startTime` and the cutoff on that Bond: **3540 s on v6.1**, **3600 s on v4**.
+`getEvent.startTime` and the cutoff on that Bond: **3540 s**.
 
 - When the user books, tell them the cancel deadline.
 - If the agent can schedule messages, warn the user once **before** the deadline (suggested: 24 h and

@@ -21,15 +21,14 @@ The agent:
 
 Send a reminder when the user asks, or at times the user agreed to (suggested: 24 h before, 1 h before
 start, and at start). Read `getEvent` and `status` first; skip reminders for canceled events (offer the
-refund claim instead).
+refund claim instead). If the event page shows "Not held, full refund", say that no presence code will be shown and the user can claim deposit + price back after the outcome.
 
 Template:
 
 > Awlin reminder: event #<id> on AttendanceBond <full pinned address> **"<title, sanitized>"** starts at **<start, user's time zone>** (<Live|Premiere>).
-> For a **v4** event only: Watch on the event page: https://awlin.app/event/?id=<id> (the Awlin player is there).
-> For a **v6.1** event: do not give an awlin.app/event link (it would show the v4 event with the same id). The event is not yet on awlin.app. Name the v6.1 Bond and the id only.
+> Watch on the event page: https://awlin.app/event/?id=<id> (the Awlin player is there).
 > During the event, a personal presence code appears on the Awlin player for about 5 minutes.
-> When you see it, for a v4 event you may enter it on the event page and paste the request it gives you to me, or (v4 or v6.1) type the
+> When you see it, you may enter it on the event page and paste the request it gives you to me, or type the
 > code to me: I will prepare the check-in from the wallet that holds your seat and ask you to reply
 > "Confirmed". I can't see the code myself.
 > If the event has two codes, both are needed (code #1 first).
@@ -48,5 +47,4 @@ funds) so the keeper can issue your check-in voucher. Shall I prepare it?" Then 
   keeper reveals (at most 24 h), then `Held` or `NotHeld`.
 - Tell the user when the outcome is final and offer the claim ([attendee-claim.md](attendee-claim.md)).
   Every event has an attendance reward: it is added to `claim` from `payoutReleaseAt` (Thursday 00:00
-  UTC after the event's Monday–Sunday UTC week). On v6.1 there is no time limit to claim. On a v4
-  event, claims close at `claimDeadline`; after that, unclaimed amounts can be swept to the cause.
+  UTC after the event's Monday–Sunday UTC week). There is no time limit to claim.

@@ -99,7 +99,7 @@ Read [networks.md](networks.md). Confirm on chain (chain 56 only):
 
 ```bash
 cast chain-id --rpc-url $R                          # must be 56
-# Repeat for each Bond you will use (v6.1 and/or v4). $C is that Bond's address from networks.md.
+# $C is the v6.1 AttendanceBond address from networks.md.
 cast codehash $C --rpc-url $R                        # must equal the pin for that address
 cast call $C "agentId()(address)" --rpc-url $R      # must equal the pinned registry
 cast call $C "eventCount()(uint256)" --rpc-url $R
@@ -107,8 +107,7 @@ cast call $C "eventCount()(uint256)" --rpc-url $R
 
 If the chain id is not 56, or an AttendanceBond address is not a pinned address in networks.md, or
 its codehash differs from the pin for that address, stop: it is not the Awlin mainnet contract
-(wrong chain, fake contract or a lying RPC). Do not send writes. When listing the user's seats or
-events, read `eventCount` on both Bonds.
+(wrong chain, fake contract or a lying RPC). Do not send writes.
 
 ## 7. Bans (reads)
 

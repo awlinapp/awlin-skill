@@ -6,11 +6,9 @@ code by itself.
 
 There are two ways in, both ending in the same `checkInWithVoucher` preview and "Confirmed":
 
-- **A. On the event page (what awlin.app offers, v4 events only):** the attendee enters the presence
-  code on `https://awlin.app/event/?id=<id>`; the page gets the voucher and gives a request without
-  the code. Validate and preview it with [awlin-site.md](awlin-site.md). The agent never sees the
-  code. Never send a v6.1 attendee to that URL (it would show the v4 event with the same id); for a
-  v6.1 event use way B and name the v6.1 Bond and the id only.
+- **A. On the event page (what awlin.app offers):** the attendee enters the presence code on
+  `https://awlin.app/event/?id=<id>`; the page gets the voucher and gives a request without the code.
+  Validate and preview it with [awlin-site.md](awlin-site.md). The agent never sees the code.
 - **B. Typed to the agent (computer agents):** the attendee types the code to the agent, which follows
   this file (keeper sign-in, `POST /voucher`, voucher checks, preview).
 
@@ -45,7 +43,7 @@ on-chain code committed by the keeper (`openCode`) is never shown. So:
   match the revealed code: the seat would count as absent and the deposit would go to the cause.
   **Never prepare `checkIn` for an Awlin event.** It is listed below only so you can recognize it.
 
-## Contract functions (verified against `AttendanceBond.sol` and the v4 ABI)
+## Contract functions (verified against the v6.1 ABI)
 
 | Selector | Signature | Who sends it |
 |---|---|---|
@@ -141,7 +139,7 @@ keeper token for `<me>` (Step 0).
    | `403` | `per-viewer codes only on this network` | The keeper has no record for this event; stop and tell the user |
    | `409` | `outside your check-in window` | The code is no longer (or not yet) valid for this attendee; no retry |
    | `409` | `code not open`, `on-chain code hash mismatch`, `code #1 not checked in`, `no voucher prepared for this seat yet` | Explain; check `codesOpened` and `checkedMask`; no retry with another index |
-   | `429` | `slow down` | Wait before one new attempt; never loop |
+   | `429` | `slow down` (with a `Retry-After` header, in seconds, and `retryAfter` in the body) | Wait at least that long, then make one new attempt; never loop. Keep the code on screen only while its window is open |
    | `500` / `503` | `internal error` / `keeper unavailable` | Tell the user the keeper is unavailable; no workaround |
 
    The keeper checks the request shape (`400`), then the token (`401`), then the code and window.

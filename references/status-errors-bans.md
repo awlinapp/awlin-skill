@@ -20,7 +20,7 @@ Plain-language seat states:
 | `booked`, `checkedMask` 0 after the window | No check-in recorded for this wallet |
 | `booked`, `claimed = true` | Already claimed |
 | `booked`, `checkedMask` bit 0 set (bit 1 too if two codes) | Check-in recorded; presence is proven only after the reveal |
-| Held, `isPresent = true`, `claimed = false` | Show-up deposit claimable now; attendance reward added from `payoutReleaseAt`. On v6.1 there is no claim deadline. On v4, both must be claimed by `claimDeadline`. |
+| Held, `isPresent = true`, `claimed = false` | Show-up deposit claimable now; attendance reward added from `payoutReleaseAt`. There is no claim deadline. |
 | Held, `isPresent = false` | Presence not proven (missed, late or wrong code): the deposit goes to the cause |
 
 Event status enum: see [networks.md](networks.md).
@@ -34,6 +34,7 @@ A simulation (`cast call`) or a failed preview shows revert data. The first 4 by
 | `0x390772fc` | `NotAgentOwner` | token id not owned by this wallet, or token does not exist | Use an Agent ID token held by this wallet |
 | `0x7acba5e9` | `AccountBanned` | wallet banned by the platform | This wallet can't book or create events; existing seats, claims and refunds still work |
 | `0xe555959e` | `AgentTokenBanned` | Agent ID token banned | Same scope as above, for the token |
+| `0x25c36367` | `DurationTooShort` | `createEvent` with a duration under 600 s (10 minutes) | Use a video of at least 10 minutes |
 | `0x019af637` | `BadParams` | invalid createEvent parameters (including price below `minTicketPriceWei` or attendeesBps outside 1000..5000), voucher token mismatch or zero commitment, bad withdrawTo target | Fix the parameters (see organizer-create.md / attendee-checkin.md) |
 | `0x37b0f438` | `UnknownEvent` | event id does not exist | Check the id against `eventCount()` |
 | `0x8e78f0cb` | `WrongStatus` | action not allowed in this status (claim too early, settle twice, cancelEvent too late) | Explain the status and the next deadline |
@@ -48,13 +49,12 @@ A simulation (`cast call`) or a failed preview shows revert data. The first 4 by
 | `0x45a7ad47` | `CodeNotOpen` | check-in for a code not opened, outside its window, on a canceled event, or code #2 before code #1 | Explain; give code #1 first; no retry with a guessed code |
 | `0x9e3ba915` | `WrongCode` | voucher `codeHash` does not match the on-chain code hash (or keeper reveal mismatch) | Do not submit; request a fresh voucher only if the human re-reads the code in time |
 | `0xa89ac151` | `AlreadyRevealed` | keeper-only | — |
-| `0x67ab76a4` | `ClaimPeriodOver` | **v4 only.** Held claim after `claimDeadline` | On v4, after `claimDeadline`, unclaimed amounts can be swept to the cause. This error does not exist on v6.1. |
 | `0x87740a03` | `CodeTooShort` | keeper-only | — |
 | `0x969bf728` | `NothingToClaim` | Held but presence not proven; or zero credits on withdraw | Explain; no retry |
 | `0x646cf558` | `AlreadyClaimed` | seat already claimed | — |
 | `0x90b8ec18` | `TransferFailed` | receiving address rejected BNB | Use a wallet that accepts BNB |
 | `0xcd4e6167` | `FeeTooHigh` | owner-only | — |
-| `0x085de625` | `TooEarly` | `settle` before `payoutReleaseAt`; on v4, `sweepReward` before `rewardDeadline` (= `claimDeadline` once revealed) | Wait |
+| `0x085de625` | `TooEarly` | `settle` before `payoutReleaseAt` | Wait |
 | `0xbf8afee0` | `DonationNotAllowed` | `donateBps` > 10000, or > 0 when the event does not invite donations | Use 0, or a valid percentage |
 | `0x96ba17ce` | `CauseNotAllowed` | createEvent with an inactive / unlisted cause, or cause = creator | Pick an active cause from `causesPage` |
 | `0x31e884b8` | `CauseExists` | owner-only | — |
@@ -95,6 +95,7 @@ only `book` and `createEvent`. It never blocks `cancelBooking`, `claim`, `withdr
 | `/auth/verify` | `401` | expired message, unknown nonce or wrong signer | New nonce, new preview, new "Confirmed" (once) |
 | `/auth/*` | `403` | `origin not allowed` | Send no `Origin` header |
 | `/auth/verify` | `409` | nonce already used | New nonce, new preview, new "Confirmed" |
-| any | `429` / `503` | slow down / keeper or login unavailable | Wait; never loop |
+| any | `429` | slow down; `Retry-After` header (and `retryAfter`) gives the seconds to wait | Wait at least that long, then one new attempt; never loop |
+| any | `503` | keeper or login unavailable | Wait; never loop |
 
 Full lists: [attendee-checkin.md](attendee-checkin.md) (voucher) and [agent-login.md](agent-login.md) (login).

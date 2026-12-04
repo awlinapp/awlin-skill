@@ -22,13 +22,13 @@ Read `minTicketPriceWei()` and `feeBps()` first.
 | Field | Rule (contract) |
 |---|---|
 | title | 1..120 bytes (UTF-8) |
-| liveUrl | ≤ 200 bytes |
-| deposit | > 0 (wei). Counts for reputation only if `>= minReputationDeposit()` (0.01 BNB now) |
+| liveUrl | ≤ 200 bytes (the site may add a 48-character `#awt=…` thumbnail tag, so keep the link short). Vimeo, Wistia or an Awlin-hosted video only (see "Awlin floors") |
+| deposit | > 0 (wei) in the contract; **at least 0.001 BNB** on awlin.app. Counts for reputation only if `>= minReputationDeposit()` (0.01 BNB now) |
 | price | `>= minTicketPriceWei()` (read on-chain; 0.01 BNB now; owner-settable within 0.001–1 BNB). Every event is paid |
 | capacity | 1..10,000 (`MAX_CAPACITY`) |
 | startTime | contract: `> now` and `<= now + 365 days` (`MAX_START_DELAY`). Awlin floor: **at least 10 minutes from now** (the transaction must be mined before the start) |
-| duration | contract: 1 s..2 days (`MAX_DURATION`); `endTime = startTime + duration`. Awlin floor: **10 minutes to 48 hours** (presence codes need at least 10 minutes; 40 minutes for two codes) |
-| checkInWindow | 300..1800 s (`MIN_WINDOW`..`MAX_WINDOW`), required in both modes; suggest **600 s (10 min)** |
+| duration | contract: 600 s (`DurationTooShort` below) .. 2 days (`MAX_DURATION`); `endTime = startTime + duration`. Awlin floor: **10 minutes to 48 hours**, equal to the real length of the video (presence codes need at least 10 minutes; 40 minutes for two codes) |
+| checkInWindow | 300..1800 s (`MIN_WINDOW`..`MAX_WINDOW`), required in both modes; awlin.app always sends **300 s**: use 300 |
 | cause | `isActiveCause(cause) == true` and `cause != <me>`; pick it from `causesPage(1, 50)` (active only) |
 | mode | contract: 0 Live, 1 Premiere. Awlin today: **1 Premiere only** (Live events are coming soon on awlin.app) |
 | organizerBps + attendeesBps + causeBps | **== 10000** |
@@ -45,8 +45,10 @@ build the tuple**. Never offer a workaround.
 |---|---|---|
 | Minimum ticket price | **0.01 BNB** (`10000000000000000` wei), or `minTicketPriceWei()` if it is higher | price is empty, 0, or below that value (even if the on-chain minimum is ever lowered toward 0.001 BNB) |
 | Attendees' share | **10%–50% of the net ticket proceeds** (`attendeesBps` 1000..5000) | below 1000 (including a 10000/0/0 split) or above 5000 |
-| Every event is paid | deposit > 0 and ticket price at or above the floor | any request for a free or deposit-only event; free videos stay on YouTube or TikTok and never go through `createEvent` |
-| Duration | **10 minutes** (600 s) to 48 hours | `duration < 600` or `> 172800` |
+| Every event is paid | deposit > 0 and ticket price at or above the floor | any request for a free or deposit-only event; free videos go in the creator's free showcase on awlin.app, never through `createEvent` |
+| Minimum deposit | **0.001 BNB** (`1000000000000000` wei) | deposit below it (the contract would accept it; the site does not) |
+| Video | a **Vimeo** link, a **Wistia** link, or a video hosted by Awlin (empty link or the exact `https://awlin.app/media/p/<eventId>/<hex>.mp4` link of that event), **at least 10 minutes long (600 s of real video)** | YouTube, TikTok, Twitch, Drive, Dropbox or other `.mp4` / `.webm` hosts, Live mode, or a video under 10 minutes: the keeper cannot measure it or it is too short, so it opens no code and the event ends NotHeld with a full refund. Refuse, and suggest a Vimeo or Wistia link or the Awlin player |
+| Duration | **10 minutes** (600 s) to 48 hours, equal to the video length rounded up to a whole second | `duration < 600` or `> 172800` |
 | Start | at least **10 minutes** from now | `startTime < now + 600` (ask for a later start; never shift the time yourself) |
 | Premiere only | `mode = 1` | the user asks for a Live (`mode = 0`): say Live events are coming soon on awlin.app and offer a Premiere |
 
@@ -63,10 +65,9 @@ of tickets sold."
 - The NET (gross − fee) is split `organizerBps / attendeesBps / causeBps` (bps, 10000 = 100%).
 - The attendees part is the **attendance reward** pot: fixed once Held and `payoutReleaseAt` is
   reached, divided equally among the N seats that committed every opened code
-  (`rewardPerSeat = pot / N`). If N = 0 the whole pot goes to the cause. On v6.1, shares of invalid
+  (`rewardPerSeat = pot / N`). If N = 0 the whole pot goes to the cause. Shares of invalid
   commitments go to the cause with `forfeitInvalid` after settle; valid unclaimed shares stay
-  claimable with no time limit. On v4, shares not claimed by `claimDeadline` (and invalid
-  commitments) go to the cause (`sweepReward`). Not guaranteed to any attendee.
+  claimable with no time limit. Not guaranteed to any attendee.
 - Rounding remainders go to the cause.
 - Computed at settlement on `price × booked` (seats booked at the end), not per sale.
 - **The split cannot be changed after creation.** The contract has no setter for `organizerBps`,
@@ -99,7 +100,7 @@ Full house (100 seats): gross 1 BNB → fee 0.05, organizer 0.665, attendance re
 0.095. If 80 seats check in, `rewardPerSeat` = 0.190 / 80 = 0.002375 BNB, and the 20 no-show deposits
 (20 × 0.005 = 0.1 BNB) go to the cause. Each attendee pays 0.015 BNB per seat; a present attendee gets the
 0.005 show-up deposit back as soon as the event is Held, plus the reward share if claimed from payout
-Thursday, with no time limit on v6.1 (new events are created on the v6.1 Bond).
+Thursday, with no time limit.
 
 Compute with integers in wei, floor division, exactly like `_netSplit`:
 
@@ -121,9 +122,9 @@ PY
    9000/1000/0, window 600 s, inviteDonations false. The title and link the user gives become public
    on-chain text: tell them not to put personal data in them. The user can also fill the form at
    `https://awlin.app/organize/?new=1` and paste its **Use with my Binance agent** request
-   ([awlin-site.md](awlin-site.md)). If they need the event visible on awlin.app today, that form
-   (or its pasted request) is the path to use: the pinned `to` will be the v4 Bond. Do not create a
-   v6.1 event in plain English and then give the site event link.
+   ([awlin-site.md](awlin-site.md)). The video must be Vimeo, Wistia or hosted by Awlin; for a hosted
+   video the upload happens on the site **after** the event is created and must finish before the
+   start (the agent cannot upload).
 3. Validate locally (table above) **and the Awlin floors**; refuse on any floor failure.
 4. Show a full summary: title, start/end in the user's time zone and UTC, mode, window, capacity,
    deposit and price in BNB, cause name + address, split in bps and in BNB per ticket and at full
@@ -135,7 +136,7 @@ PY
 6. Preview: `--value 0 --inputData $(cast calldata "createEvent((...),uint256)" "<tuple>" <token>)`. Show,
    ask `Create event "<title>" on <start> (deposit X BNB, ticket Y BNB, split o/a/c, cause <name>)? The
    split cannot be changed later. Reply "Confirmed" to proceed, or "no" to stop.`, execute only after an explicit "Confirmed".
-7. After mining, read `eventCount()` / the `EventCreated` log and give the event id **and the Bond
-   address used**. If the event is on the v6.1 Bond, never present `https://awlin.app/event/?id=<id>`:
-   say the event is not yet on awlin.app (that URL would show the v4 event with the same id) and give
-   only the pinned v6.1 AttendanceBond address and the id.
+7. After mining, read `eventCount()` / the `EventCreated` log and give the event id and the event page
+   `https://awlin.app/event/?id=<id>`. Tell the organizer that the keeper records the event about 1
+   minute later (up to about 2), that booking opens after that, and that an event whose video is under
+   10 minutes or cannot be measured ends NotHeld with a full refund.

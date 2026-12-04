@@ -110,7 +110,7 @@ Host: `https://keeper.awlin.app` only.
 | `401` | `issuedAt in the future`, `expired`, `unknown nonce`, `signature does not match address` | Start again with a new nonce, preview and "Confirmed, sign" (once) |
 | `403` | `origin not allowed` (an `Origin` header other than `https://awlin.app` was sent) | Send no `Origin` header |
 | `409` | `nonce already used` | Start again with a new nonce, preview and "Confirmed, sign" |
-| `429` | `slow down` | Wait; never loop |
+| `429` | `slow down` (`Retry-After` header and `retryAfter` in the body, seconds) | Wait at least that long; never loop |
 | `502` / `503` | `chain read failed, retry` / `login unavailable` | Tell the user; try later |
 
 `POST /voucher` answers `401` (`sign in required`, `"auth": "required"`) when the token is missing, expired,
